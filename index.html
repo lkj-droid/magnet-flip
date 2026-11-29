@@ -182,6 +182,10 @@
   #banner.hot #bannerMain{color:#ffdc9f;
               text-shadow:0 0 22px rgba(255,150,50,.5),0 2px 0 rgba(60,30,8,.6),0 6px 18px rgba(0,0,0,.45)}
   #banner.hot #bannerSub{color:#ffe9bd}
+  /* short frames (16:9 portals) leave no felt gap above the tray, so the banner
+     drops over the tiles — it gets a soft felt band behind it to stay readable */
+  #banner.over-board{padding:9px 0 10px;
+    background:linear-gradient(90deg,rgba(12,17,14,0) 0%,rgba(12,17,14,.75) 14%,rgba(12,17,14,.75) 86%,rgba(12,17,14,0) 100%)}
 
   @keyframes bannerPop{
     0%{opacity:0;transform:translateY(10px) scale(.82)}
@@ -426,6 +430,19 @@
     .overlay{padding:12px 16px}
     .ov-inner{padding:15px 15px 13px}
   }
+  /* ---------------- portal / 16:9 embed: fill the iframe, no shelf, no scroll ----------------
+     CrazyGames and itch.io both run the game inside an iframe at 16:9. There the
+     page must be exactly the frame: no SEO shelf below, no scrollbar, and the felt
+     table carries on past the 540px tray column so the frame reads as one scene. */
+  html.embedded,html.embedded body{background:#141a17}
+  html.embedded body{overflow:hidden}
+  html.embedded #app{min-height:0}
+  html.embedded #hero{height:100dvh;min-height:0;padding:0;
+    background:radial-gradient(115% 85% at 16% 2%,rgba(198,214,186,.10),rgba(198,214,186,0) 62%),
+               linear-gradient(168deg,#2b3630 0%,#1f2824 58%,#141a17 100%)}
+  html.embedded #stage{height:100dvh;border-radius:0;box-shadow:none}
+  html.embedded #info{display:none!important}
+
   @media (prefers-reduced-motion: reduce){
     *{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   }
@@ -703,6 +720,13 @@ const START_MOVES = 20;
 const MAX_MOVES = 30;
 const TAU = Math.PI * 2;
 const SITE_URL = 'https://lkj-droid.github.io/magnet-flip/';
+
+// A portal (CrazyGames, itch.io) runs the game in an iframe. There the page has to
+// be exactly the frame — no page-level scroll, no SEO shelf, no link back out.
+const EMBEDDED = (function(){
+  try { return window.self !== window.top; } catch(e){ return true; }
+})();
+if (EMBEDDED) document.documentElement.classList.add('embedded');
 const DAILY_EPOCH_UTC = Date.UTC(2026, 10, 26);   // 2026-11-26 is Daily #1
 
 const LS = {
@@ -1020,7 +1044,9 @@ function layout(){
   // the clear banner belongs in the gap above the tray; only drop it over the playfield when there is no room
   const bannerH = 62;
   const gapTop = hudBottom + 4, gapBot = BY - 6;
-  elBanner.style.top = (gapBot - gapTop >= bannerH
+  const bannerInGap = gapBot - gapTop >= bannerH - 8;   // the tray's felt rim can absorb a few px
+  elBanner.classList.toggle('over-board', !bannerInGap);
+  elBanner.style.top = (bannerInGap
     ? Math.round(gapTop + (gapBot - gapTop - bannerH) * 0.55)
     : Math.round(BY + BH * 0.3)) + 'px';
   elChainTag.style.top = Math.min(H - 78, BY + BH + STEP * 0.17 + 17) + 'px';
@@ -1897,8 +1923,7 @@ function shareText(){
   }
   lines.push('');
   lines.push(emojiGrid());
-  lines.push('');
-  lines.push(SITE_URL);
+  if (!EMBEDDED){ lines.push(''); lines.push(SITE_URL); }
   return lines.join('\n');
 }
 
