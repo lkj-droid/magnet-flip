@@ -2258,10 +2258,14 @@ function shareText(){
   } else if (mode === 'ladder'){
     const lv = ladderOutcome === 'clear' ? Math.max(1, ladderLevel - 1) : ladderLevel;
     lines.push('\ud83e\uddf2 MAGNET FLIP \u2014 Ladder');
-    lines.push('Level ' + lv + (ladderOutcome === 'clear' ? ' cleared' : '') +
-               ' \u00b7 ' + fmt(score) + ' pts \u00b7 ' + linesTotal +
-               (linesTotal === 1 ? ' line' : ' lines') +
-               (maxChain > 1 ? ' \u00b7 chain \u00d7' + maxChain : ''));
+    if (ladderOutcome === 'clear'){
+      lines.push('Level ' + lv + ' cleared \u00b7 ' + fmt(score) + ' pts \u00b7 ' + linesTotal +
+                 (linesTotal === 1 ? ' line' : ' lines') +
+                 (maxChain > 1 ? ' \u00b7 chain \u00d7' + maxChain : ''));
+    } else {
+      lines.push('Level ' + lv + ' \u00b7 ' + linesTotal + ' of ' + ladderQuotaNow() + ' lines' +
+                 (score > 0 ? ' \u00b7 ' + fmt(score) + ' pts' : ''));
+    }
     if (ladderBest > lv) lines.push('best level ' + ladderBest);
   } else {
     lines.push('\ud83e\uddf2 MAGNET FLIP \u2014 Classic');
