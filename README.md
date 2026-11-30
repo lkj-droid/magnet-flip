@@ -9,6 +9,12 @@ the drop for bonus moves.
 - **Daily Challenge** — one board per day, generated from the UTC date, identical for every
   player in the world, resetting at 00:00 UTC. Finish a run and share your score and an emoji
   map of your board. Play on consecutive days to build a **day streak**.
+- **Ladder** — a climb of numbered levels. Each level asks for a quota of lines inside a move
+  budget: two lines in sixteen moves at the start, one more line every third level and one move
+  fewer every fourth. The board is made from the level number, so every player gets the same
+  board for a level and a retry is the same puzzle. Clear the quota and spare moves carry into
+  the next level (three for one, up to three); fail and one tap retries the same board, with a
+  **Play easier** option after three fails in a row.
 - **Classic Run** — a fresh random board every time, 20 moves to start, no clock.
 
 No download, no sign-up, no cookies, no analytics, no advertising and no network requests
@@ -39,6 +45,8 @@ libraries are fetched.
   score turns gold and a chain tag appears under the board until it cools (gold from ×3 up).
 - Score is `100 × (lines cleared)² × chain step`. A clear pays +2 moves (+3 more on a chain
   step), capped at 30 moves.
+- Ladder levels use the same scoring plus a `200 × level` clear bonus. The session score runs on
+  while levels are cleared and starts again after a failed level.
 
 ## Running locally
 
