@@ -1129,7 +1129,11 @@ function layout(){
   const footTop = footEl.getBoundingClientRect().top - rect.top;
   HUD_BOTTOM = hudBottom;
   const top = hudBottom + 12;
-  const avail = Math.max(180, footTop - top - 12);
+  // The tray is drawn STEP * 0.17 below the grid (its lacquer rim), so the rim, not the
+  // grid, is what meets the footer. Reserving the rim here keeps a 12px gap between the
+  // tray and the hint line at short portal frames (800x600, 960x540, 800x450), where the
+  // board is height-limited and the hint used to sit on the rim, half-legible.
+  const avail = Math.max(180, (footTop - top - 12) / 1.034);
 
   STEP = Math.min((W - 44) / (COLS + 0.34), avail / ROWS);   // + the tray's pad, so the tray keeps a margin
   TILE = STEP * 0.905;
