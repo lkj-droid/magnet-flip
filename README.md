@@ -8,7 +8,8 @@ the drop for bonus moves.
 
 - **Daily Challenge** — one board per day, generated from the UTC date, identical for every
   player in the world, resetting at 00:00 UTC. Finish a run and share your score and an emoji
-  map of your board. Play on consecutive days to build a **day streak**.
+  map of your board. Play on consecutive days to build a **day streak**; 7, 14, 30, 60, 100
+  and 365 days each mark a milestone star.
 - **Ladder** — a climb of numbered levels. Each level asks for a quota of lines inside a move
   budget: two lines in sixteen moves at the start, one more line every third level and one move
   fewer every fourth. The board is made from the level number, so every player gets the same

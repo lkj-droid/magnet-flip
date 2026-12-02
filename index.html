@@ -72,7 +72,7 @@
     {
       "@type": "Question",
       "name": "What is the Daily Challenge?",
-      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere." }
+      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star." }
     },
     {
       "@type": "Question",
@@ -647,7 +647,7 @@
     <div class="grid">
       <div class="card">
         <h3>Daily Challenge</h3>
-        <p>One board a day, built from the UTC date, so every player in the world opens exactly the same puzzle. It resets at 00:00 UTC. Finish a run and copy a result with your score and an emoji map of your board to share anywhere — and come back on consecutive days to build a streak.</p>
+        <p>One board a day, built from the UTC date, so every player in the world opens exactly the same puzzle. It resets at 00:00 UTC. Finish a run and copy a result with your score and an emoji map of your board to share anywhere — and come back on consecutive days to build a streak. The menu shows the next milestone star, and 7, 14, 30, 60, 100 and 365 days each mark one.</p>
       </div>
       <div class="card">
         <h3>Classic Run</h3>
@@ -682,7 +682,7 @@
     <h2>Questions</h2>
     <details><summary>Is Magnet Flip free to play?</summary><p>Yes. Magnet Flip is completely free. There is no download, no sign-up, no in-app purchase and no advertising on the page.</p></details>
     <details><summary>How do I play Magnet Flip?</summary><p>Tap any tile to flip it together with the tiles directly above, below, left and right of it. When a whole row or column shows the same colour, that line snaps away and the tiles above drop down. Every line you clear pays moves back.</p></details>
-    <details><summary>What is the Daily Challenge?</summary><p>One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere.</p></details>
+    <details><summary>What is the Daily Challenge?</summary><p>One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star.</p></details>
     <details><summary>Does Magnet Flip need an internet connection?</summary><p>No. The whole game is a single page that runs in your browser. Once it has loaded it makes no network requests at all, so it keeps playing even if your connection drops.</p></details>
     <details><summary>Where is my score saved?</summary><p>Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result and your Ladder level.</p></details>
     <details><summary>Can I play Magnet Flip on my phone?</summary><p>Yes. The board scales to fit any phone screen and is played with taps. On a computer you can click with the mouse or use the arrow keys and Enter.</p></details>
@@ -716,7 +716,7 @@
       <h3>Controls</h3>
       <p><span class="kbd">Arrow keys</span> move the board cursor, <span class="kbd">Enter</span> flips the selected tile, <span class="kbd">R</span> restarts, <span class="kbd">M</span> mutes, <span class="kbd">Esc</span> closes dialogs.</p>
       <h3>Daily Challenge</h3>
-      <p>Everyone gets the same board for the UTC day, and it resets at <b>00:00 UTC</b>. Finish a daily run on consecutive UTC days and the menu keeps a <b>day streak</b> for you. When your run ends, press <b>Share result</b> to copy your score, your streak and an emoji map of your board.</p>
+      <p>Everyone gets the same board for the UTC day, and it resets at <b>00:00 UTC</b>. Finish a daily run on consecutive UTC days and the menu keeps a <b>day streak</b> for you. The streak grows a step at a time — the menu always shows the next star — and reaching <b>7, 14, 30, 60, 100 or 365 days</b> marks a milestone. When your run ends, press <b>Share result</b> to copy your score, your streak and an emoji map of your board.</p>
       <h3>Ladder</h3>
       <p>Ladder is a climb of numbered levels. Level 1 asks for <b>two lines in sixteen moves</b>; every third level adds a line to the quota and every fourth level takes a move away. The board comes from the level number, so <b>every player gets the same board</b> and a retry is the same puzzle. Clear the quota and the next level opens — spare moves carry over, three for one, up to three. Fail and <b>Retry level</b> puts you straight back on the same board; three fails in a row on one level also offer <b>Play easier</b>, which lowers that quota by one line for that attempt.</p>
     </div>
@@ -1021,6 +1021,9 @@ let cursor = { r: 2, c: 2, on: false };
 let refillQueue = null;
 
 let lastShare = { text: '', copied: false };
+
+/* the milestone star earned by the daily run that just ended (nothing is stored for it) */
+let streakMilestone = 0;
 
 /* chain heat: the board changes gear once a chain is running */
 let heatTier = 0;      // 0 cold, 1 warm (chain x2), 2 hot (chain x3+)
@@ -1755,8 +1758,40 @@ function streakEffective(){
   const alive = (gap === 0 || gap === 1);   // yesterday still counts until today's board is played
   return { current: alive ? rec.current : 0, best: rec.best, playedToday: gap === 0, lastDate: rec.lastDate };
 }
+/* Milestone stars. A growing number is the pull, but only until it gets abstract: the
+   streak literature is consistent that the days worth naming are 7, 14, 30, 60, 100 and
+   365, and that naming them keeps the goal close instead of distant (Duolingo measured
+   +1.7% seven-day retention from milestone feedback alone). Nothing extra is stored —
+   the star is derived from the streak the game already keeps, so the storage keys stay
+   exactly as they were. */
+const STREAK_TIERS = [7, 14, 30, 60, 100, 365];
+function streakTier(st){
+  let hit = 0;
+  for (let i = 0; i < STREAK_TIERS.length; i++){
+    if (st.current >= STREAK_TIERS[i]) hit = STREAK_TIERS[i];
+  }
+  return hit;
+}
+function streakNextTier(st){
+  for (let i = 0; i < STREAK_TIERS.length; i++){
+    if (st.current < STREAK_TIERS[i]) return STREAK_TIERS[i];
+  }
+  return 0;
+}
 function streakLine(st){
-  return '\ud83d\udd25 ' + st.current + '-day streak' + (st.best > st.current ? ' \u00b7 best ' + st.best : '');
+  let line = '\ud83d\udd25 ' + st.current + '-day streak';
+  const tier = streakTier(st);
+  if (tier){
+    line += ' \u00b7 \u2605' + tier;
+  } else {
+    const next = streakNextTier(st);
+    if (next){
+      const left = next - st.current;
+      line += ' \u00b7 \u2605' + next + ' in ' + left + (left === 1 ? ' day' : ' days');
+    }
+  }
+  if (st.best > st.current) line += ' \u00b7 best ' + st.best;
+  return line;
 }
 
 function refreshMenu(){
@@ -1776,7 +1811,8 @@ function refreshMenu(){
   elDailyBtn.setAttribute('aria-label',
     'Daily Challenge, day ' + dayNo(key) + ', ' + dayLabel(key) +
     (rec && rec.best ? ', today\u2019s best ' + fmt(rec.best) : ', not played yet') +
-    (st.current > 0 ? ', ' + st.current + ' day streak' : ''));
+    (st.current > 0 ? ', ' + st.current + ' day streak' : '') +
+    (streakTier(st) ? ', ' + streakTier(st) + '-day milestone reached' : ''));
 
   elLadderLevel.textContent = 'LEVEL ' + ladderLevel;
   elLadderBest.textContent = ladderBest > 1 ? ('Best level ' + ladderBest) : 'Best level \u2014';
@@ -2062,10 +2098,15 @@ function gameOver(){
 
   const isBest = score > bestAtStart;
 
+  streakMilestone = 0;
   if (mode === 'daily'){
     if (score > best) best = score;
     saveDailyResult(dailyKey);
+    const streakWas = streakEffective();
     bumpStreak(dailyKey);
+    const streakNow = streakEffective();
+    const tier = streakTier(streakNow);
+    if (tier && tier > streakTier(streakWas)) streakMilestone = tier;
   } else {
     if (score > classicBest){ classicBest = score; saveClassicBest(); }
     if (score > best) best = score;
@@ -2084,7 +2125,10 @@ function gameOver(){
   const st = streakEffective();
   const showStreak = mode === 'daily' && st.current > 0;
   elOverStreak.hidden = !showStreak;
-  elOverStreak.textContent = showStreak ? streakLine(st) : '';
+  elOverStreak.textContent = showStreak
+    ? (streakMilestone ? ('\u2605 ' + streakMilestone + '-day milestone \u00b7 \ud83d\udd25 ' + st.current + '-day streak')
+                       : streakLine(st))
+    : '';
   elAgain.textContent = mode === 'daily' ? 'Try today\u2019s board again' : 'Play again';
   elEasier.hidden = true;
   elOver.classList.add('show');
@@ -2093,6 +2137,9 @@ function gameOver(){
   updateHud(false);
   Sfx.over();
   announce('Run over. Score ' + score + '. ' + linesTotal + ' lines cleared.');
+  if (streakMilestone){
+    announce(streakMilestone + '-day streak milestone. Come back tomorrow to keep it.');
+  }
   refreshMenu();
 }
 
@@ -3003,7 +3050,14 @@ window.__MF = {
   shareText: function(){ return shareText(); },
   copyShare: function(){ doShare(); return lastShare; },
   dailyRecord: function(){ return dailyRecord(); },
-  streakState: function(){ return streakEffective(); },
+  streakState: function(){
+    const st = streakEffective();
+    st.tier = streakTier(st);
+    st.next = streakNextTier(st);
+    st.milestone = streakMilestone;
+    return st;
+  },
+  streakTiers: function(){ return STREAK_TIERS.slice(); },
   streakRaw: function(){ return readStreak(); },
   utcKey: function(){ return utcKey(now()); },
   dayNo: function(k){ return dayNo(k || utcKey(now())); },
