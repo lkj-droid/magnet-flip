@@ -72,7 +72,7 @@
     {
       "@type": "Question",
       "name": "What is the Daily Challenge?",
-      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star." }
+      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. Until today's board is played the menu counts down to when the streak would end, and the result card names the time the next board opens." }
     },
     {
       "@type": "Question",
@@ -356,6 +356,12 @@
            background:transparent;border:1.5px solid rgba(184,73,47,.6);transform:rotate(-1.5deg)}
   .over-streak{display:block;margin:11px auto 0;padding:0;width:fit-content;
                font-size:10px;font-weight:800;letter-spacing:.08em;color:#7d5a1d}
+  /* what the run missed and when the next one opens: two quiet printed lines, not stamps */
+  .over-gap{display:block;margin:8px 0 0;font-size:8.5px;font-weight:800;letter-spacing:.16em;
+            text-transform:uppercase;color:var(--ink-3)}
+  .over-next{display:block;margin:9px auto 0;padding:0;width:fit-content;
+             font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--ink-2);
+             font-variant-numeric:tabular-nums}
   .hidden{display:none!important}
   .over-links{margin-top:10px;display:flex;justify-content:center;gap:10px}
   .over-links .linkbtn{color:var(--ink-3);font-size:9px;font-weight:800;letter-spacing:.14em}
@@ -449,6 +455,8 @@
     .cta{padding:12px;margin-top:10px}
     #overScore{font-size:46px}
     .stats{margin-top:12px}
+    .over-gap{margin-top:6px}
+    .over-next{margin-top:6px}
     .overlay{padding:12px 16px}
     .ov-inner{padding:15px 15px 13px}
   }
@@ -615,8 +623,10 @@
             <div><span>Best chain</span><b id="overChain">–</b></div>
             <div><span id="overBestLbl">Personal best</span><b id="overBest">0</b></div>
           </div>
+          <p id="overGap" class="over-gap" hidden></p>
           <p id="overStreak" class="over-streak" hidden>🔥 1-day streak</p>
           <p id="newBest" class="newbest hidden">NEW BEST</p>
+          <p id="overNext" class="over-next" hidden>Next Daily #2 in 6h 14m</p>
           <button id="againBtn" class="cta" type="button">Play again</button>
           <button id="easierBtn" class="cta alt" type="button" hidden>Play easier</button>
           <button id="shareBtn" class="cta alt" type="button">Share result</button>
@@ -647,7 +657,7 @@
     <div class="grid">
       <div class="card">
         <h3>Daily Challenge</h3>
-        <p>One board a day, built from the UTC date, so every player in the world opens exactly the same puzzle. It resets at 00:00 UTC. Finish a run and copy a result with your score and an emoji map of your board to share anywhere — and come back on consecutive days to build a streak. The menu shows the next milestone star, and 7, 14, 30, 60, 100 and 365 days each mark one.</p>
+        <p>One board a day, built from the UTC date, so every player in the world opens exactly the same puzzle. It resets at 00:00 UTC. Finish a run and copy a result with your score and an emoji map of your board to share anywhere — and come back on consecutive days to build a streak. The menu shows the next milestone star, and 7, 14, 30, 60, 100 and 365 days each mark one; while today's board is still unplayed its clock counts down to when the streak would end, and the result card says when the next board opens.</p>
       </div>
       <div class="card">
         <h3>Classic Run</h3>
@@ -682,7 +692,7 @@
     <h2>Questions</h2>
     <details><summary>Is Magnet Flip free to play?</summary><p>Yes. Magnet Flip is completely free. There is no download, no sign-up, no in-app purchase and no advertising on the page.</p></details>
     <details><summary>How do I play Magnet Flip?</summary><p>Tap any tile to flip it together with the tiles directly above, below, left and right of it. When a whole row or column shows the same colour, that line snaps away and the tiles above drop down. Every line you clear pays moves back.</p></details>
-    <details><summary>What is the Daily Challenge?</summary><p>One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star.</p></details>
+    <details><summary>What is the Daily Challenge?</summary><p>One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. Until today's board is played the menu counts down to when the streak would end, and the result card names the time the next board opens.</p></details>
     <details><summary>Does Magnet Flip need an internet connection?</summary><p>No. The whole game is a single page that runs in your browser. Once it has loaded it makes no network requests at all, so it keeps playing even if your connection drops.</p></details>
     <details><summary>Where is my score saved?</summary><p>Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result and your Ladder level.</p></details>
     <details><summary>Can I play Magnet Flip on my phone?</summary><p>Yes. The board scales to fit any phone screen and is played with taps. On a computer you can click with the mouse or use the arrow keys and Enter.</p></details>
@@ -716,7 +726,7 @@
       <h3>Controls</h3>
       <p><span class="kbd">Arrow keys</span> move the board cursor, <span class="kbd">Enter</span> flips the selected tile, <span class="kbd">R</span> restarts, <span class="kbd">M</span> mutes, <span class="kbd">Esc</span> closes dialogs.</p>
       <h3>Daily Challenge</h3>
-      <p>Everyone gets the same board for the UTC day, and it resets at <b>00:00 UTC</b>. Finish a daily run on consecutive UTC days and the menu keeps a <b>day streak</b> for you. The streak grows a step at a time — the menu always shows the next star — and reaching <b>7, 14, 30, 60, 100 or 365 days</b> marks a milestone. When your run ends, press <b>Share result</b> to copy your score, your streak and an emoji map of your board.</p>
+      <p>Everyone gets the same board for the UTC day, and it resets at <b>00:00 UTC</b>. Finish a daily run on consecutive UTC days and the menu keeps a <b>day streak</b> for you. The streak grows a step at a time — the menu always shows the next star — and reaching <b>7, 14, 30, 60, 100 or 365 days</b> marks a milestone. While today's board is still unplayed, the menu's clock names the moment the streak would end; when your run ends, the card tells you when the next board opens and <b>how far it fell short of your best</b>. Press <b>Share result</b> to copy your score, your streak and an emoji map of your board.</p>
       <h3>Ladder</h3>
       <p>Ladder is a climb of numbered levels. Level 1 asks for <b>two lines in sixteen moves</b>; every third level adds a line to the quota and every fourth level takes a move away. The board comes from the level number, so <b>every player gets the same board</b> and a retry is the same puzzle. Clear the quota and the next level opens — spare moves carry over, three for one, up to three. Fail and <b>Retry level</b> puts you straight back on the same board; three fails in a row on one level also offer <b>Play easier</b>, which lowers that quota by one line for that attempt.</p>
     </div>
@@ -852,7 +862,8 @@ const elScore = $('score'), elBest = $('bestVal'), elMoves = $('moves'),
       elOverKicker = $('overKicker'), elOverSub = $('overSub'), elOverReason = $('overReason'),
       elOverScore = $('overScore'), elOverLines = $('overLines'), elOverChain = $('overChain'),
       elOverBest = $('overBest'), elOverBestLbl = $('overBestLbl'),
-      elNewBest = $('newBest'), elMute = $('muteBtn'), elHome = $('homeBtn'),
+      elNewBest = $('newBest'), elOverGap = $('overGap'), elOverNext = $('overNext'),
+      elMute = $('muteBtn'), elHome = $('homeBtn'),
       elShare = $('shareBtn'), elAgain = $('againBtn'), elMenuBtn = $('menuBtn'),
       elDailyBtn = $('dailyBtn'), elClassicBtn = $('classicBtn'), elLadderBtn = $('ladderBtn'),
       elLadderLevel = $('ladderLevel'), elLadderBest = $('ladderBest'), elLadderGoal = $('ladderGoal'),
@@ -1059,11 +1070,19 @@ function msToReset(){
   const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
   return Math.max(0, next - ms);
 }
-function countdownText(){
-  const s = Math.floor(msToReset() / 1000);
+function leftText(){
+  const s = Math.max(0, Math.floor(msToReset() / 1000));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-  if (h >= 1) return 'resets in ' + h + 'h ' + String(m).padStart(2, '0') + 'm';
-  return 'resets in ' + m + 'm ' + String(s % 60).padStart(2, '0') + 's';
+  if (h >= 1) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+  return m + 'm ' + String(s % 60).padStart(2, '0') + 's';
+}
+function countdownText(){ return 'resets in ' + leftText(); }
+/* The streak dies at the same UTC midnight as the board, so while today's daily is
+   still unplayed that countdown is the honest thing to name: the number the player
+   loses is the streak, not the board. Same element, same width, no new line. */
+function dailyClockText(){
+  const st = streakEffective();
+  return (st.current > 0 && !st.playedToday) ? ('streak ends in ' + leftText()) : countdownText();
 }
 
 /* seeded RNG (mulberry32) + xmur3 string hash */
@@ -1575,6 +1594,30 @@ function renderQuota(){
 
 function setHint(html){ elHint.innerHTML = html; }
 
+/* The hint under the board is the only teaching surface a player actually reads —
+   most never open "How to play", and the menu's three lines are gone the moment the
+   board appears. So it now walks the same three steps in the order the run earns
+   them (the clear, then the move economy, then the chain) instead of printing the
+   controls forever. Every line is under ~45 characters so it never wraps in a
+   16:9 portal frame. */
+function coachHint(){
+  if (mode === 'ladder'){
+    const q = ladderQuotaNow(), left = Math.max(0, q - linesTotal);
+    if (moves > 0 && moves <= 3 && left > 0)
+      return '<b>' + moves + (moves === 1 ? ' move' : ' moves') + ' left</b> \u00b7 ' + linesWord(left) + ' to climb';
+    return '<b>' + q + (q === 1 ? ' line' : ' lines') + '</b> to climb \u00b7 level ' + ladderLevel;
+  }
+  if (moves > 0 && moves <= 3)
+    return '<b>' + moves + (moves === 1 ? ' move' : ' moves') + ' left</b> \u00b7 a clear pays moves back';
+  if (linesTotal === 0 && taps >= 6)
+    return 'Find a <b>row of four</b> and flip the gap';
+  if (linesTotal === 0)
+    return 'Fill a <b>row or column</b> with one colour to clear it';
+  if (maxChain <= 1)
+    return 'Cleared \u2014 every clear pays <b>moves back</b>';
+  return 'Tap a tile to flip it and its <b>four neighbours</b>';
+}
+
 function announce(text){ elLive.textContent = text; }
 
 function showMovePop(n){
@@ -1800,7 +1843,7 @@ function refreshMenu(){
   const st = streakEffective();
   elDailyDay.textContent = '#' + dayNo(key);
   elDailyBest.textContent = rec && rec.best ? ('Today\u2019s best ' + fmt(rec.best)) : 'Today\u2019s best \u2014';
-  elDailyReset.textContent = countdownText();
+  elDailyReset.textContent = dailyClockText();
   if (st.current > 0){
     elDailyStreak.hidden = false;
     elDailyStreak.textContent = streakLine(st);
@@ -1885,6 +1928,8 @@ function newGame(keepScore){
   elOver.classList.remove('show');
   elNewBest.classList.add('hidden');
   elOverStreak.hidden = true;
+  elOverGap.hidden = true;
+  elOverNext.hidden = true;
   elEasier.hidden = true;
   hideBanner();
 
@@ -1897,7 +1942,7 @@ function newGame(keepScore){
     setHint('<b>Daily #' + dayNo(dailyKey) + '</b> \u00b7 the same board for everyone');
   } else {
     elModeLbl.textContent = 'CLASSIC RUN';
-    setHint('Tap a tile to flip it and its <b>four neighbours</b>');
+    setHint(coachHint());
   }
 
   layout();
@@ -1978,6 +2023,7 @@ function resolveStep(step){
     lock = false;
     phase = 'idle';
     cursor.on = true;
+    setHint(coachHint());
     return;
   }
 
@@ -2122,6 +2168,20 @@ function gameOver(){
   elOverBest.textContent = fmt(best);
   elNewBest.textContent = mode === 'daily' ? 'NEW DAILY BEST' : 'NEW BEST';
   elNewBest.classList.toggle('hidden', !isBest);
+  /* The one number a replay can close: how far this run was from the record. Shown
+     only when there is a record to beat, and only when it was missed. */
+  const gap = best - score;
+  const showGap = !isBest && best > 0 && gap > 0;
+  elOverGap.hidden = !showGap;
+  elOverGap.textContent = showGap
+    ? (fmt(gap) + ' short of ' + (mode === 'daily' ? 'today\u2019s best' : 'your best'))
+    : '';
+  /* The daily is one board a day, so the card ends by naming when the next one opens. */
+  elOverNext.hidden = mode !== 'daily';
+  elOverNext.textContent = mode === 'daily'
+    ? ('Next Daily #' + (dayNo(dailyKey) + 1) + ' in ' + leftText())
+    : '';
+  lastOverClock = time;
   const st = streakEffective();
   const showStreak = mode === 'daily' && st.current > 0;
   elOverStreak.hidden = !showStreak;
@@ -2136,7 +2196,8 @@ function gameOver(){
   setHint('Press <b>R</b> to play again');
   updateHud(false);
   Sfx.over();
-  announce('Run over. Score ' + score + '. ' + linesTotal + ' lines cleared.');
+  announce('Run over. Score ' + score + '. ' + linesTotal + ' lines cleared.' +
+           (showGap ? ' ' + gap + ' short of ' + (mode === 'daily' ? 'today\u2019s best.' : 'your best.') : ''));
   if (streakMilestone){
     announce(streakMilestone + '-day streak milestone. Come back tomorrow to keep it.');
   }
@@ -2184,6 +2245,8 @@ function ladderClear(){
   ladderStats();
   elAgain.textContent = 'Next level';
   elEasier.hidden = true;
+  elOverGap.hidden = true;
+  elOverNext.hidden = true;
   elOver.classList.add('show');
   hideBanner();
   setHint('Press <b>R</b> for the next level');
@@ -2215,6 +2278,8 @@ function ladderFail(){
   elAgain.textContent = 'Retry level';
   elEasier.hidden = ladderFails < 3;
   elEasier.textContent = 'Play easier \u00b7 ' + linesWord(Math.max(1, ladderQuota(n) - 1));
+  elOverGap.hidden = true;
+  elOverNext.hidden = true;
   elOver.classList.add('show');
   hideBanner();
   setHint('Press <b>R</b> to retry this level');
@@ -2260,6 +2325,8 @@ function goMenu(){
   hideLadderIntro();
   ladderOutcome = '';
   elOver.classList.remove('show');
+  elOverGap.hidden = true;
+  elOverNext.hidden = true;
   elMenu.classList.add('show');
   hideBanner();
   score = 0;
@@ -2324,6 +2391,10 @@ function shareText(){
   }
   lines.push('');
   lines.push(emojiGrid());
+  if (mode === 'daily' && !EMBEDDED){
+    lines.push('');
+    lines.push('Same board for everyone today \u2014 beat it:');
+  }
   if (!EMBEDDED){ lines.push(''); lines.push(SITE_URL); }
   return lines.join('\n');
 }
@@ -2442,6 +2513,7 @@ function updateCells(dt){
 }
 
 let lastCountdown = 0;
+let lastOverClock = 0;
 
 function update(dt){
   time += dt;
@@ -2508,7 +2580,11 @@ function update(dt){
 
   if (state === 'menu' && time - lastCountdown > 0.5){
     lastCountdown = time;
-    elDailyReset.textContent = countdownText();
+    elDailyReset.textContent = dailyClockText();
+  }
+  if (state === 'over' && mode === 'daily' && !elOverNext.hidden && time - lastOverClock > 4){
+    lastOverClock = time;
+    elOverNext.textContent = 'Next Daily #' + (dayNo(dailyKey) + 1) + ' in ' + leftText();
   }
 }
 
@@ -2974,6 +3050,10 @@ window.__MF = {
       lastBanner: lastBannerText,
       daily: { key: dailyKey, day: dailyKey ? dayNo(dailyKey) : null, resetMs: msToReset() },
       streak: streakEffective(),
+      hint: elHint.textContent,
+      dailyClock: dailyClockText(),
+      over: { gap: elOverGap.hidden ? null : elOverGap.textContent,
+              next: elOverNext.hidden ? null : elOverNext.textContent },
       board: { x: BX, y: BY, step: STEP, tile: TILE, w: BW, h: BH },
       view: { w: W, h: H },
       cursor: { r: cursor.r, c: cursor.c, on: cursor.on },
@@ -3033,6 +3113,7 @@ window.__MF = {
   setMoves: function(n){ moves = n; updateHud(false); },
   setScore: function(n){ score = n; updateHud(false); },
   setLines: function(n){ linesTotal = Math.max(0, Math.floor(n) || 0); updateHud(false); },
+  setTaps: function(n){ taps = Math.max(0, Math.floor(n) || 0); setHint(coachHint()); return taps; },
   addMoves: function(n){ moves = Math.min(MAX_MOVES, moves + n); updateHud(false); },
   queueRefill: function(arr){ refillQueue = arr ? arr.slice() : null; },
   setSeed: function(s){ rngFn = (s === null || s === undefined) ? null : mulberry32(s >>> 0); },
@@ -3058,6 +3139,8 @@ window.__MF = {
     return st;
   },
   streakTiers: function(){ return STREAK_TIERS.slice(); },
+  hintText: function(){ return elHint.textContent; },
+  coachHint: coachHint,
   streakRaw: function(){ return readStreak(); },
   utcKey: function(){ return utcKey(now()); },
   dayNo: function(k){ return dayNo(k || utcKey(now())); },

@@ -9,7 +9,9 @@ the drop for bonus moves.
 - **Daily Challenge** — one board per day, generated from the UTC date, identical for every
   player in the world, resetting at 00:00 UTC. Finish a run and share your score and an emoji
   map of your board. Play on consecutive days to build a **day streak**; 7, 14, 30, 60, 100
-  and 365 days each mark a milestone star.
+  and 365 days each mark a milestone star. Until today's board is played the menu's clock
+  counts down to when the streak would end, and the result card names the time the next
+  board opens and how far the run fell short of today's best.
 - **Ladder** — a climb of numbered levels. Each level asks for a quota of lines inside a move
   budget: two lines in sixteen moves at the start, one more line every third level and one move
   fewer every fourth. The board is made from the level number, so every player gets the same
@@ -41,6 +43,8 @@ libraries are fetched.
 
 - 5×5 grid of blue **N** and red **S** enamel magnets.
 - A tap flips the chosen tile plus the ones above, below, left and right (three at a corner).
+- The line under the board teaches the run one step at a time — the clear first, then the move
+  refund, then the search for a near-finished row — so the rule arrives just when it is needed.
 - A full row or column of one colour clears; tiles fall, new tiles drop in from the top, and a
   drop that completes another line chains. A chain runs the board hot — the frame glows, the
   score turns gold and a chain tag appears under the board until it cools (gold from ×3 up).
