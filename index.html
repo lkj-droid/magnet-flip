@@ -359,6 +359,10 @@
            box-shadow:none;text-shadow:none}
   .cta.alt:hover{background:rgba(40,34,25,.05);border-color:rgba(40,34,25,.6);color:#2b2419}
   .cta.alt:active{transform:translateY(1px);box-shadow:none}
+  /* the door to the day's board: gold, because it is the board the whole world has
+     today, not another go at a random one */
+  .cta.alt.daily{border-color:rgba(138,99,33,.58);color:#7d5a1d;font-weight:800;letter-spacing:.13em}
+  .cta.alt.daily:hover{background:rgba(138,99,33,.09);border-color:rgba(138,99,33,.78);color:#6b4b14}
 
   .over-kicker{margin:0 0 4px;font-family:var(--sans);font-size:9px;font-weight:800;letter-spacing:.3em;
                color:var(--vermilion);text-transform:uppercase}
@@ -669,6 +673,7 @@
           <p id="newBest" class="newbest hidden">NEW BEST</p>
           <p id="overNext" class="over-next" hidden>Next Daily #2 in 6h 14m</p>
           <button id="againBtn" class="cta" type="button">Play again</button>
+          <button id="overDailyBtn" class="cta alt daily" type="button" hidden>Play today&#8217;s Daily</button>
           <button id="easierBtn" class="cta alt" type="button" hidden>Play easier</button>
           <button id="shareBtn" class="cta alt" type="button">Share result</button>
           <div class="over-links">
@@ -946,6 +951,7 @@ const elScore = $('score'), elBest = $('bestVal'), elMoves = $('moves'),
       elNewBest = $('newBest'), elOverGap = $('overGap'), elOverNext = $('overNext'),
       elMute = $('muteBtn'), elHome = $('homeBtn'),
       elShare = $('shareBtn'), elAgain = $('againBtn'), elMenuBtn = $('menuBtn'),
+      elOverDaily = $('overDailyBtn'),
       elDailyBtn = $('dailyBtn'), elClassicBtn = $('classicBtn'), elLadderBtn = $('ladderBtn'),
       elLadderLevel = $('ladderLevel'), elLadderBest = $('ladderBest'), elLadderGoal = $('ladderGoal'),
       elQuota = $('quotaDots'), elEasier = $('easierBtn'),
@@ -1117,6 +1123,7 @@ let cursor = { r: 2, c: 2, on: false };
 let refillQueue = null;
 
 let lastShare = { text: '', copied: false };
+let shareAchieve = '';   // what the run just earned, named in the share text ("NEW ...")
 
 /* the milestone star earned by the daily run that just ended (nothing is stored for it) */
 let streakMilestone = 0;
@@ -2216,6 +2223,7 @@ function newGame(keepScore){
   elOverGap.hidden = true;
   elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
+  elOverDaily.hidden = true;
   elEasier.hidden = true;
   hideBanner();
 
@@ -2438,6 +2446,28 @@ function collapse(){
   cells = next;
 }
 
+/* ---- the daily door (2026-12-04) ----
+   The New York Times says its own games carry players from one to another by the next
+action after a result: Wordle was the number two referral source for Connections,
+Connections for Strands, and it is the one thing they say they are experimenting with
+"methodically". Magnet Flip has the same shape - the daily board is the reason to come
+back tomorrow - but a Classic run ended on "Play again", a fresh random board, and the
+only way to today's board was back through the menu. So a Classic card now names today's
+board when it has not been played yet, one tap away. The Ladder card does not: its own
+next step (Next level / Retry) is the session-depth lever this game is short of, and a
+second door there would compete with it. No new storage - "played today" is the daily
+record the game already keeps. */
+function dailyDoorOpen(){
+  return (mode !== 'daily' && mode !== 'ladder') && !dailyRecord();
+}
+function setOverDaily(){
+  const open = dailyDoorOpen();
+  elOverDaily.hidden = !open;
+  elOverDaily.textContent = open
+    ? ('Play today\u2019s Daily #' + dayNo(utcKey(now())))
+    : 'Play today\u2019s Daily';
+}
+
 function gameOver(){
   state = 'over';
   phase = 'over';
@@ -2454,6 +2484,12 @@ function gameOver(){
   const recNow = writeRecords({ runs: recBefore.runs + 1,
                                 chain: Math.max(recBefore.chain, maxChain),
                                 lines: Math.max(recBefore.lines, linesTotal) });
+  /* What this run actually achieved: it becomes the share line and the share
+     button's label, so a record is the thing a share is about. */
+  const achBits = [];
+  if (isBest) achBits.push(mode === 'daily' ? 'today\u2019s best' : 'personal best');
+  if (newChain) achBits.push('chain \u00d7' + maxChain);
+  if (newLines) achBits.push(linesWord(linesTotal));
   guide.on = false;
   guide.done = true;
   guide.cell = null;
@@ -2523,6 +2559,11 @@ function gameOver(){
                    : ('\u2744 Freeze earned \u00b7 ' + fzHeld + ' held'));
   elAgain.textContent = mode === 'daily' ? 'Try today\u2019s board again' : 'Play again';
   elEasier.hidden = true;
+  setOverDaily();
+  /* A share is offered right at the moment it is worth making, and names what was
+     actually achieved, so the card and the text agree. */
+  shareAchieve = achBits.length ? ('NEW ' + achBits.join(' \u00b7 ')) : '';
+  elShare.textContent = shareAchieve ? 'Share your record' : 'Share result';
   elOver.classList.add('show');
   hideBanner();
   setHint('Press <b>R</b> to play again');
@@ -2583,6 +2624,9 @@ function ladderClear(){
   ladderStats();
   elAgain.textContent = 'Next level';
   elEasier.hidden = true;
+  elOverDaily.hidden = true;
+  shareAchieve = '';
+  elShare.textContent = 'Share level ' + n;
   elOverGap.hidden = true;
   elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
@@ -2617,6 +2661,9 @@ function ladderFail(){
   elAgain.textContent = 'Retry level';
   elEasier.hidden = ladderFails < 3;
   elEasier.textContent = 'Play easier \u00b7 ' + linesWord(Math.max(1, ladderQuota(n) - 1));
+  elOverDaily.hidden = true;
+  shareAchieve = '';
+  elShare.textContent = 'Share result';
   elOverGap.hidden = true;
   elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
@@ -2669,6 +2716,9 @@ function goMenu(){
   elOverGap.hidden = true;
   elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
+  elOverDaily.hidden = true;
+  shareAchieve = '';
+  elShare.textContent = 'Share result';
   elMenu.classList.add('show');
   hideBanner();
   score = 0;
@@ -2733,6 +2783,7 @@ function shareText(){
   if (mode === 'daily'){
     lines.push('\ud83e\uddf2 MAGNET FLIP \u2014 Daily #' + dayNo(dailyKey));
     lines.push(dayLabel(dailyKey) + ' \u00b7 ' + stats);
+    if (shareAchieve) lines.push(shareAchieve);
     const st = streakEffective();
     if (st.current > 0) lines.push(streakLine(st));
   } else if (mode === 'ladder'){
@@ -2750,6 +2801,7 @@ function shareText(){
   } else {
     lines.push('\ud83e\uddf2 MAGNET FLIP \u2014 Classic');
     lines.push(stats);
+    if (shareAchieve) lines.push(shareAchieve);
   }
   lines.push('');
   const grid = tapGridText();
@@ -3361,6 +3413,7 @@ elDailyBtn.addEventListener('click', function(){ Sfx.resume(); startMode('daily'
 elLadderBtn.addEventListener('click', function(){ Sfx.resume(); startMode('ladder'); });
 elClassicBtn.addEventListener('click', function(){ Sfx.resume(); startMode('classic'); });
 elAgain.addEventListener('click', function(){ Sfx.resume(); advanceOver(); });
+elOverDaily.addEventListener('click', function(){ Sfx.resume(); startMode('daily'); });
 elEasier.addEventListener('click', function(){ Sfx.resume(); playEasier(); });
 elShare.addEventListener('click', function(){ Sfx.resume(); doShare(); });
 elMenuBtn.addEventListener('click', function(){ goMenu(); });
@@ -3666,6 +3719,11 @@ window.__MF = {
   colorsNow: function(){ return cells.map(faceColor); },
   shareText: function(){ return shareText(); },
   copyShare: function(){ doShare(); return lastShare; },
+  /* the door from a Classic result card to today's board (2026-12-04) */
+  dailyDoor: function(){
+    return { open: !elOverDaily.hidden, text: elOverDaily.textContent,
+             label: elShare.textContent, achieve: shareAchieve };
+  },
   dailyRecord: function(){ return dailyRecord(); },
   streakState: function(){
     const st = streakEffective();

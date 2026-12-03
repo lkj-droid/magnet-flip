@@ -28,6 +28,10 @@ the drop for bonus moves.
   brand-new player also gets a **golden ring** around the best opening tap on their first board.
 - **Records** — a line on the result card names a new **best chain** or **longest run**, so a
   run that is not a high score can still set one; the menu's Records link opens the whole book.
+- **One tap between modes** — a Classic run that ends before today's board has been played
+  finishes its card with **Play today's Daily #N**, so the day's puzzle is one tap away instead
+  of a trip back through the menu. A run that set a record (best score, deepest chain or
+  longest run) says so in its shared text and labels the button **Share your record**.
 
 No download, no sign-up, no cookies, no analytics, no advertising and no network requests
 once the page has loaded. Scores are kept in your own browser's local storage. The page
