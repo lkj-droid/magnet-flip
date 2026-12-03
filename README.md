@@ -22,6 +22,12 @@ the drop for bonus moves.
   the next level (three for one, up to three); fail and one tap retries the same board, with a
   **Play easier** option after three fails in a row.
 - **Classic Run** — a fresh random board every time, 20 moves to start, no clock.
+- **Look before you tap** — hover a tile (or hold it on a touch screen) and the board shows
+  the five faces that tap would leave, with a **gold frame** around any row or column it would
+  complete. Lift your finger on the same tile to play it; slide off and nothing is spent. A
+  brand-new player also gets a **golden ring** around the best opening tap on their first board.
+- **Records** — a line on the result card names a new **best chain** or **longest run**, so a
+  run that is not a high score can still set one; the menu's Records link opens the whole book.
 
 No download, no sign-up, no cookies, no analytics, no advertising and no network requests
 once the page has loaded. Scores are kept in your own browser's local storage. The page
@@ -51,8 +57,12 @@ libraries are fetched.
 
 - 5×5 grid of blue **N** and red **S** enamel magnets.
 - A tap flips the chosen tile plus the ones above, below, left and right (three at a corner).
-- The line under the board teaches the run one step at a time — the clear first, then the move
-  refund, then the search for a near-finished row — so the rule arrives just when it is needed.
+- The line under the board teaches the run one step at a time — the first tap to make on a
+  brand-new board, then the search for a near-finished row — so the rule arrives just when it
+  is needed.
+- Hovering a tile, holding it on a touch screen, or moving the keyboard cursor dry-runs the
+  tap: the five new faces are drawn as discs on the tiles and any line that would clear gets a
+  gold frame. The preview is the same rule the tap runs, so it can never disagree with the board.
 - A full row or column of one colour clears; tiles fall, new tiles drop in from the top, and a
   drop that completes another line chains. A chain runs the board hot — the frame glows, the
   score turns gold and a chain tag appears under the board until it cools (gold from ×3 up).
@@ -60,6 +70,8 @@ libraries are fetched.
   step), capped at 30 moves.
 - The daily result card draws the run as a tap grid: blank = the tap cleared nothing, blue = one
   line, yellow = two at once, orange = three or more, bolt = the tap chained.
+- Records keep the number of finished runs, the deepest chain and the longest run in lines, in
+  one extra local-storage key (`magnetflip.records.v1`); nothing is uploaded.
 - Ladder levels use the same scoring plus a `200 × level` clear bonus. The session score runs on
   while levels are cleared and starts again after a failed level.
 

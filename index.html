@@ -75,8 +75,12 @@
     },
     {
       "@type": "Question",
-      "name": "What is the Daily Challenge?",
-      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and a spoiler-free grid of your taps to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. A streak freeze, earned on your first daily clear and then every third day, covers one missed day by itself. Until today's board is played the menu counts down to when the streak would end." }
+      "name": "Can I see what a tap will do before I make it?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Hover a tile with a mouse, hold it on a touch screen, or move the keyboard cursor, and the board shows the five faces that tap would leave and draws a gold frame around any row or column it would complete. Lifting your finger on the same tile plays the tap; sliding off it costs nothing." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the Daily Challenge?",      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and a spoiler-free grid of your taps to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. A streak freeze, earned on your first daily clear and then every third day, covers one missed day by itself. Until today's board is played the menu counts down to when the streak would end." }
     },
     {
       "@type": "Question",
@@ -376,6 +380,20 @@
   /* what the run missed and when the next one opens: two quiet printed lines, not stamps */
   .over-gap{display:block;margin:8px 0 0;font-size:8.5px;font-weight:800;letter-spacing:.16em;
             text-transform:uppercase;color:var(--ink-3)}
+  /* a record taken this run outranks the gap: it is news, not a shortfall */
+  .over-gap.is-rec{color:#8a6321}
+
+  /* the record book: hairline cells, same paper as the rest of the card */
+  .rec-grid{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 0;
+            border-top:1px solid rgba(40,34,25,.18);border-bottom:1px solid rgba(40,34,25,.18)}
+  .rec-grid>div{padding:9px 6px}
+  .rec-grid>div:nth-child(even){border-left:1px solid rgba(40,34,25,.12)}
+  .rec-grid>div:nth-child(n+3){border-top:1px solid rgba(40,34,25,.12)}
+  .rec-grid span{display:block;font-size:8px;letter-spacing:.12em;color:var(--ink-3);
+                 font-weight:800;text-transform:uppercase;margin-bottom:4px}
+  .rec-grid b{font-family:var(--serif);font-size:20px;font-weight:700;color:#2b2419;
+              font-variant-numeric:tabular-nums}
+  .rec-note{margin:11px 0 0;font-size:11px;line-height:1.6;color:var(--ink-3)}
   /* a freeze is the one cold-coloured line on the card: it reports a day saved, not won */
   .over-freeze{display:block;margin:7px auto 0;padding:0;width:fit-content;
                font-size:9px;font-weight:800;letter-spacing:.05em;color:#37627f}
@@ -623,6 +641,8 @@
 
           <div class="menu-foot">
             <div class="menu-links">
+              <button class="linkbtn" type="button" data-modal="records">Records</button>
+              <span>·</span>
               <button class="linkbtn" type="button" data-modal="how">How to play</button>
               <span>·</span>
               <button class="linkbtn" type="button" data-modal="privacy">Privacy</button>
@@ -672,7 +692,7 @@
 
   <section id="info" aria-labelledby="aboutTitle">
     <h2 id="aboutTitle">Magnet Flip: a five-tile twist on the match puzzle</h2>
-    <p class="lede">Magnet Flip is a free puzzle game that plays in your browser in seconds. Every tap flips a small cross of magnetic tiles — the one you touch plus the four around it. Line up five of the same colour, watch the row snap away, and use the moves it pays back to keep the run going.</p>
+    <p class="lede">Magnet Flip is a free puzzle game that plays in your browser in seconds. Every tap flips a small cross of magnetic tiles — the one you touch plus the four around it — and the board shows you what that tap would do before you make it. Line up five of the same colour, watch the row snap away, and use the moves it pays back to keep the run going.</p>
     <p>There is nothing to install and no account to make. The game is one small page that runs entirely on your device, so it works on a laptop, a tablet or a phone, online or offline once loaded.</p>
 
     <div class="grid">
@@ -682,7 +702,7 @@
       </div>
       <div class="card">
         <h3>Classic Run</h3>
-        <p>A fresh random board every time. You start with 20 moves and there is no clock — clear lines to earn more and see how far one run can go. Your personal best is kept on your device.</p>
+        <p>A fresh random board every time. You start with 20 moves and there is no clock — clear lines to earn more and see how far one run can go. Your personal best is kept on your device, together with your deepest chain and your longest run in lines, so a run that is not a record can still set one.</p>
       </div>
       <div class="card">
         <h3>Ladder</h3>
@@ -692,7 +712,7 @@
 
     <h2>How to play</h2>
     <ol>
-      <li><b>Tap any tile.</b> It flips, and so do the tiles directly above, below, left and right of it — five in total, fewer at the edges of the board.</li>
+      <li><b>Tap any tile.</b> It flips, and so do the tiles directly above, below, left and right of it — five in total, fewer at the edges of the board. Not sure what a tap will do? <b>Hover</b> it, or <b>hold</b> it on a touch screen: the board shows the five faces it would leave and frames any line it would complete in gold.</li>
       <li><b>Complete a line.</b> When a whole row or column shows one colour, the line flashes and snaps away, and the tiles above drop down to fill the gap with fresh tiles from the top.</li>
       <li><b>Chain the drop.</b> If the new tiles complete another line straight away, the clear chains. Each step of a chain scores higher and pays more moves, and a chain lights the board up — it glows warm for a few seconds, gold from ×3 up.</li>
       <li><b>Spend your moves carefully.</b> Every tap costs one move. Run out and the run ends — but a clear on your last move adds moves before the game checks.</li>
@@ -713,11 +733,12 @@
     <h2>Questions</h2>
     <details><summary>Is Magnet Flip free to play?</summary><p>Yes. Magnet Flip is completely free. There is no download, no sign-up, no in-app purchase and no advertising on the page.</p></details>
     <details><summary>How do I play Magnet Flip?</summary><p>Tap any tile to flip it together with the tiles directly above, below, left and right of it. When a whole row or column shows the same colour, that line snaps away and the tiles above drop down. Every line you clear pays moves back.</p></details>
+    <details><summary>Can I see what a tap will do before I make it?</summary><p>Yes. Hover a tile with a mouse, hold it on a touch screen, or move the keyboard cursor, and the board shows the five faces that tap would leave and draws a gold frame around any row or column it would complete. Lifting your finger on the same tile plays the tap; sliding off it costs nothing.</p></details>
     <details><summary>What is the Daily Challenge?</summary><p>One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and a spoiler-free grid of your taps to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. Until today's board is played the menu counts down to when the streak would end.</p></details>
     <details><summary>What is a streak freeze?</summary><p>A free, earned pass that holds your daily streak across one missed day. The first daily clear earns one and every third day of a streak earns another, up to two held at a time. Miss a day and the game spends one on its own and says so; it never adds a day to the streak, and it can never be bought.</p></details>
     <details><summary>Can I add Magnet Flip to my phone's home screen?</summary><p>Yes. The page carries a web app manifest and its own icons, so you can add it to the home screen from your browser's menu and open it like an app — no store, no install file.</p></details>
     <details><summary>Does Magnet Flip need an internet connection?</summary><p>No. The whole game is a single page that runs in your browser. Once it has loaded it makes no network requests at all, so it keeps playing even if your connection drops.</p></details>
-    <details><summary>Where is my score saved?</summary><p>Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result, your daily streak and freezes, and your Ladder level.</p></details>
+    <details><summary>Where is my score saved?</summary><p>Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result, your daily streak and freezes, your run records and your Ladder level.</p></details>
     <details><summary>Can I play Magnet Flip on my phone?</summary><p>Yes. The board scales to fit any phone screen and is played with taps. On a computer you can click with the mouse or use the arrow keys and Enter.</p></details>
 
     <div class="site-foot">
@@ -741,6 +762,9 @@
     <div class="modal-body">
       <h3>The tap</h3>
       <p>Tap or click a tile and it flips, together with the tiles <b>above, below, left and right</b> of it. A tile in the middle of the board flips five; a corner flips three.</p>
+      <h3>Look before you tap</h3>
+      <p>You never have to guess what a tap will do. <b>Hover</b> a tile with a mouse, or <b>hold</b> it on a touch screen, and the board shows the five faces that tap would leave — and draws a <b>gold frame</b> around any row or column it would complete. Lift your finger on the same tile to play it; slide off and nothing is spent. On a keyboard the board cursor does the same.</p>
+      <p>If you have never finished a run, the first board shows a <b>golden ring</b> around the best opening tap, so the rule explains itself before your first move.</p>
       <h3>The clear</h3>
       <p>When a complete <b>row or column</b> shows a single colour, the line snaps away, the tiles above fall, and new tiles drop in from the top. If those new tiles complete another line, the clear <b>chains</b> and scores more.</p>
       <p>A chain also runs the board <b>hot</b>: the frame glows amber, the score turns gold and a chain tag appears under the board. A <b>×3 chain or better</b> turns it brighter and keeps it hot for longer — stay sharp while it lasts.</p>
@@ -748,6 +772,8 @@
       <p>Each tap costs one move. A cleared line pays <b>+2 moves</b>, and any clear on a chain step pays <b>+3 more</b>. You can hold at most 30. When your moves reach zero and nothing is left to clear, the run ends.</p>
       <h3>Controls</h3>
       <p><span class="kbd">Arrow keys</span> move the board cursor, <span class="kbd">Enter</span> flips the selected tile, <span class="kbd">R</span> restarts, <span class="kbd">M</span> mutes, <span class="kbd">Esc</span> closes dialogs.</p>
+      <h3>Records</h3>
+      <p>Every finished run is counted. Alongside your best score, the game keeps your <b>deepest chain</b> and your <b>longest run in lines</b>, so a run that is not a record can still set one — and a line on the result card says so. The menu's <b>Records</b> link opens the whole book: runs finished, best chain, most lines, classic best, today's daily best, day streak and Ladder level.</p>
       <h3>Daily Challenge</h3>
       <p>Everyone gets the same board for the UTC day, and it resets at <b>00:00 UTC</b>. Finish a daily run on consecutive UTC days and the menu keeps a <b>day streak</b> for you. The streak grows a step at a time — the menu always shows the next star — and reaching <b>7, 14, 30, 60, 100 or 365 days</b> marks a milestone. While today's board is still unplayed, the menu's clock names the moment the streak would end; when your run ends, the card tells you when the next board opens and <b>how far it fell short of your best</b>. Press <b>Share result</b> to copy your score, your streak and a <b>grid of your taps</b>: one square per tap — blank cleared nothing, blue one line, yellow two, orange three or more, and a bolt for a tap that chained.</p>
       <h3>Streak freeze</h3>
@@ -771,13 +797,38 @@
       <h3>No accounts, no tracking</h3>
       <p>Magnet Flip has no sign-up, no cookies, no analytics, no advertising and no third-party scripts. The page makes no requests to any other server while you play.</p>
       <h3>What is stored</h3>
-      <p>Your personal best, today's Daily Challenge result, your daily streak and freezes, your Ladder level and your sound setting are kept in your browser's <b>local storage</b> so the game can show them again next time. They stay on this device and are never uploaded. Clearing your browser's site data deletes them.</p>
+      <p>Your personal best, today's Daily Challenge result, your daily streak and freezes, your Ladder level, your run records (runs finished, best chain, longest run) and your sound setting are kept in your browser's <b>local storage</b> so the game can show them again next time. They stay on this device and are never uploaded. Clearing your browser's site data deletes them.</p>
       <h3>Sharing</h3>
       <p><b>Share result</b> only copies a line of text to your clipboard. It sends nothing anywhere; you decide where to paste it.</p>
       <h3>Children</h3>
       <p>The game collects no personal information from anyone, including children.</p>
       <h3>Questions</h3>
       <p>This is a small static game page. If it is served from a personal GitHub Pages site, the host may keep standard web-server access logs, as any website does; the game itself adds nothing to them.</p>
+    </div>
+  </div>
+</div>
+
+<div id="recordsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="recordsTitle" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="recordsTitle">Your records</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Everything here is kept in this browser on this device, and nothing is uploaded.</p>
+      <div class="rec-grid">
+        <div><span>Runs finished</span><b id="recRuns">0</b></div>
+        <div><span>Best chain</span><b id="recChain">&ndash;</b></div>
+        <div><span>Most lines</span><b id="recLines">&ndash;</b></div>
+        <div><span>Classic best</span><b id="recClassic">&ndash;</b></div>
+        <div><span>Daily today</span><b id="recDaily">&ndash;</b></div>
+        <div><span>Day streak</span><b id="recStreak">&ndash;</b></div>
+        <div><span>Ladder level</span><b id="recLadder">1</b></div>
+        <div><span>Best level</span><b id="recLadderBest">1</b></div>
+      </div>
+      <p class="rec-note">A run still counts when the score is not a record: the deepest chain and the longest run are kept separately.</p>
     </div>
   </div>
 </div>
@@ -841,7 +892,8 @@ const LS = {
   daily: 'magnetflip.daily.v1',
   streak: 'magnetflip.streak.v1',
   freeze: 'magnetflip.freeze.v1',
-  ladder: 'magnetflip.ladder.v1'
+  ladder: 'magnetflip.ladder.v1',
+  records: 'magnetflip.records.v1'
 };
 
 // Ladder: a level is a quota of lines inside a move budget, on a board that only
@@ -1640,6 +1692,15 @@ function coachHint(){
       return '<b>' + moves + (moves === 1 ? ' move' : ' moves') + ' left</b> \u00b7 ' + linesWord(left) + ' to climb';
     return '<b>' + q + (q === 1 ? ' line' : ' lines') + '</b> to climb \u00b7 level ' + ladderLevel;
   }
+  /* A brand-new player gets two lines and only two: which tile to touch, then how to
+     look before touching. Both disappear for good after the first clear. */
+  if (guide.on){
+    if (linesTotal === 0 && guide.cell && taps < 2)
+      return 'Tap the <b>golden ring</b> \u2014 it flips five';
+    if (linesTotal > 0 && !guide.peekDone)
+      return COARSE ? 'Hold a tile to see its flip before you tap'
+                    : 'Hover a tile to see its flip before you tap';
+  }
   if (moves > 0 && moves <= 3)
     return '<b>' + moves + (moves === 1 ? ' move' : ' moves') + ' left</b> \u00b7 a clear pays moves back';
   if (linesTotal === 0 && taps >= 6)
@@ -1652,6 +1713,97 @@ function coachHint(){
 }
 
 function announce(text){ elLive.textContent = text; }
+
+/* ---- move preview (2026-12-03) ----
+   The rule of this game is a flip plus a line clear, and both happen *after* the tap,
+   so the only way to learn it was to spend a move and watch. A dry run answers it
+   before the move: flip the five colours in a copy of the board, look for a line that
+   would be complete, and draw the result — a ghost of each tile's new face and a gold
+   frame on any line that would clear. It runs the same rule the tap runs, so it can
+   never disagree with the board, and it touches neither the board nor the random
+   stream (the daily seed is safe). */
+function previewOf(r, c){
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
+  if (!cells.length) return null;
+  const list = plusOf(r, c);
+  const cols = cells.map(colorOf);
+  const out = [];
+  for (let i = 0; i < list.length; i++){
+    const rr = list[i][0], cc = list[i][1], k = idx(rr, cc);
+    if (cols[k] === undefined) return null;
+    cols[k] = 1 - cols[k];
+    out.push({ r: rr, c: cc, col: cols[k] });
+  }
+  const lines = findLinesIn(cols);
+  return { r: r, c: c, cells: out, lines: lines, count: lines.length };
+}
+
+/* What one line is worth as a near-miss: how many of the five cells already share a
+   colour (a line of four is one flip from clearing). */
+function bestLineFill(cols){
+  let best = 0;
+  for (let r = 0; r < ROWS; r++){
+    let a = 0;
+    for (let c = 0; c < COLS; c++) a += cols[idx(r, c)];
+    best = Math.max(best, a, COLS - a);
+  }
+  for (let c = 0; c < COLS; c++){
+    let a = 0;
+    for (let r = 0; r < ROWS; r++) a += cols[idx(r, c)];
+    best = Math.max(best, a, ROWS - a);
+  }
+  return best;
+}
+
+/* ---- first-run coaching (2026-12-03) ----
+   A player who has never finished anything is shown the single best first tap: the tap
+   that clears a line if any tap does, otherwise the tap that leaves the most of one
+   line one colour. It is a hint, not a tutorial screen — one gold ring, one short line
+   under the board, gone the moment a line is cleared or two taps are spent. It never
+   appears again once a run, a daily board or a level is on the device. */
+const COARSE = (function(){
+  try { return window.matchMedia('(hover: none) and (pointer: coarse)').matches; } catch(e){ return false; }
+})();
+let guide = { on: false, done: false, peekDone: false, cell: null, taps: 0 };
+function isFreshPlayer(){
+  const rec = readRecords();
+  if (rec.runs > 0 || rec.chain > 0 || rec.lines > 0) return false;
+  if (classicBest > 0) return false;
+  if (readStreak().lastDate) return false;
+  if (ladderLevel > 1 || ladderBest > 1) return false;
+  return true;
+}
+function firstTapPick(){
+  let best = null, bestLines = 0;
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      const pv = previewOf(r, c);
+      if (!pv) continue;
+      if (pv.count > bestLines){ bestLines = pv.count; best = { r: r, c: c, lines: pv.count }; }
+    }
+  }
+  if (best) return best;
+  let bestFill = -1;
+  for (let r = 0; r < ROWS; r++){
+    for (let c = 0; c < COLS; c++){
+      const pv = previewOf(r, c);
+      if (!pv) continue;
+      const cols = cells.map(colorOf);
+      for (let i = 0; i < pv.cells.length; i++) cols[idx(pv.cells[i].r, pv.cells[i].c)] = pv.cells[i].col;
+      const f = bestLineFill(cols) - (Math.abs(r - 2) + Math.abs(c - 2)) * 0.01;
+      if (f > bestFill){ bestFill = f; best = { r: r, c: c, lines: 0 }; }
+    }
+  }
+  return best;
+}
+function refreshGuide(){
+  if (!guide.on || guide.done || state !== 'play' || phase !== 'idle' || mode === 'ladder'){
+    if (state !== 'play' || mode === 'ladder') guide.cell = null;
+    return;
+  }
+  if (guide.taps >= 2 || linesTotal > 0){ guide.done = true; guide.cell = null; return; }
+  guide.cell = firstTapPick();
+}
 
 function showMovePop(n){
   const d = document.createElement('span');
@@ -1746,6 +1898,34 @@ function loadClassicBest(){
   return 0;
 }
 function saveClassicBest(){ try { localStorage.setItem(LS.classicBest, String(classicBest)); } catch(e){} }
+
+/* ---- personal records (2026-12-03) ----
+   Three numbers that make a finished run worth reading after the score has stopped
+   growing: how many runs have been finished, the deepest chain ever landed, and the
+   longest single run in lines. A run that misses the high score can still take one of
+   these, which is what turns "same again" into "one more". Storage-first like the
+   ladder record, so a cleared key is really cleared and a blocked key still keeps the
+   session's numbers. */
+let recordsMem = null;      // in-memory copy: works when localStorage throws
+function readRecords(){
+  let rec = null, blocked = false;
+  try {
+    const raw = localStorage.getItem(LS.records);
+    rec = raw ? JSON.parse(raw) : null;
+  } catch(e){ blocked = true; }
+  if (blocked) rec = recordsMem;
+  if (!rec || typeof rec !== 'object') rec = {};
+  const num = function(v, cap){
+    const n = Math.floor(Number(v));
+    return (isFinite(n) && n > 0) ? Math.min(cap, n) : 0;
+  };
+  return { runs: num(rec.runs, 999999), chain: num(rec.chain, 99), lines: num(rec.lines, 99999) };
+}
+function writeRecords(rec){
+  recordsMem = { runs: rec.runs, chain: rec.chain, lines: rec.lines };
+  writeJSON(LS.records, recordsMem);
+  return recordsMem;
+}
 
 /* ---- ladder progress (memory first, storage best effort) ---- */
 function loadLadder(){
@@ -2034,6 +2214,7 @@ function newGame(keepScore){
   elOverStreak.hidden = true;
   elOverFreeze.hidden = true;
   elOverGap.hidden = true;
+  elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
   elEasier.hidden = true;
   hideBanner();
@@ -2052,6 +2233,10 @@ function newGame(keepScore){
 
   layout();
   applyBoard(randomBoard(), true);
+  /* The opening tap is chosen after the board exists, so it can look at it. */
+  guide.taps = 0;
+  refreshGuide();
+  if (mode !== 'ladder' && guide.on && !guide.done) setHint(coachHint());
   updateHud(true);
   Sfx.start();
   announce(mode === 'ladder'
@@ -2088,6 +2273,11 @@ function tapCell(r, c){
   if (moves <= 0) return false;
 
   taps++;
+  if (guide.on){
+    guide.taps++;
+    if (linesTotal > 0) guide.peekDone = true;
+    guide.cell = null;
+  }
   tapCur = { lines: 0, chain: 0 };
   tapLog.push(tapCur);
   moves--;
@@ -2130,6 +2320,7 @@ function resolveStep(step){
     lock = false;
     phase = 'idle';
     cursor.on = true;
+    refreshGuide();
     setHint(coachHint());
     return;
   }
@@ -2255,6 +2446,18 @@ function gameOver(){
 
   const isBest = score > bestAtStart;
 
+  /* Personal records: a run keeps being worth reading after the score stops growing,
+     because a deeper chain or a longer run can fall even when the score does not. */
+  const recBefore = readRecords();
+  const newChain = maxChain > recBefore.chain;
+  const newLines = linesTotal > recBefore.lines;
+  const recNow = writeRecords({ runs: recBefore.runs + 1,
+                                chain: Math.max(recBefore.chain, maxChain),
+                                lines: Math.max(recBefore.lines, linesTotal) });
+  guide.on = false;
+  guide.done = true;
+  guide.cell = null;
+
   streakMilestone = 0;
   let freezeEarned = 0, freezeSaved = false;
   if (mode === 'daily'){
@@ -2283,13 +2486,19 @@ function gameOver(){
   elNewBest.textContent = mode === 'daily' ? 'NEW DAILY BEST' : 'NEW BEST';
   elNewBest.classList.toggle('hidden', !isBest);
   /* The one number a replay can close: how far this run was from the record. Shown
-     only when there is a record to beat, and only when it was missed. */
+     only when there is a record to beat, and only when it was missed. A record taken
+     this run outranks it — a new best chain is the better news on the card. */
   const gap = best - score;
   const showGap = !isBest && best > 0 && gap > 0;
-  elOverGap.hidden = !showGap;
-  elOverGap.textContent = showGap
-    ? (fmt(gap) + ' short of ' + (mode === 'daily' ? 'today\u2019s best' : 'your best'))
-    : '';
+  const recText = (newChain && newLines)
+    ? ('NEW best \u00b7 chain \u00d7' + maxChain + ' \u00b7 ' + fmt(linesTotal) + ' lines')
+    : (newChain ? ('NEW best chain \u00d7' + maxChain)
+    : (newLines ? ('NEW best \u00b7 ' + fmt(linesTotal) + ' lines') : ''));
+  elOverGap.hidden = !(recText || showGap);
+  elOverGap.textContent = recText
+    ? recText
+    : (showGap ? (fmt(gap) + ' short of ' + (mode === 'daily' ? 'today\u2019s best' : 'your best')) : '');
+  elOverGap.classList.toggle('is-rec', !!recText);
   /* The daily is one board a day, so the card ends by naming when the next one opens. */
   elOverNext.hidden = mode !== 'daily';
   elOverNext.textContent = mode === 'daily'
@@ -2321,6 +2530,9 @@ function gameOver(){
   Sfx.over();
   announce('Run over. Score ' + score + '. ' + linesTotal + ' lines cleared.' +
            (showGap ? ' ' + gap + ' short of ' + (mode === 'daily' ? 'today\u2019s best.' : 'your best.') : ''));
+  if (newChain) announce('New record: best chain ' + maxChain + '.');
+  if (newLines) announce('New record: ' + linesTotal + ' lines in one run.');
+  if (recNow.runs === 1) announce('First run finished.');
   if (freezeEarned > 0) announce('Streak freeze earned. A missed day is covered.');
   if (freezeSaved) announce('A streak freeze saved your streak yesterday.');
   if (streakMilestone){
@@ -2372,6 +2584,7 @@ function ladderClear(){
   elAgain.textContent = 'Next level';
   elEasier.hidden = true;
   elOverGap.hidden = true;
+  elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
   elOver.classList.add('show');
   hideBanner();
@@ -2405,6 +2618,7 @@ function ladderFail(){
   elEasier.hidden = ladderFails < 3;
   elEasier.textContent = 'Play easier \u00b7 ' + linesWord(Math.max(1, ladderQuota(n) - 1));
   elOverGap.hidden = true;
+  elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
   elOver.classList.add('show');
   hideBanner();
@@ -2447,11 +2661,13 @@ function goMenu(){
   lock = false;
   rngFn = null;
   cursor.on = false;
+  guide.cell = null;
   setHeat(0);
   hideLadderIntro();
   ladderOutcome = '';
   elOver.classList.remove('show');
   elOverGap.hidden = true;
+  elOverGap.classList.remove('is-rec');
   elOverNext.hidden = true;
   elMenu.classList.add('show');
   hideBanner();
@@ -2809,20 +3025,8 @@ function plusOf(r, c){
 
 function drawHoverHint(){
   if (state !== 'play' || lock) return;
-
-  if (hover.r >= 0 && time <= hover.until && hover.r < ROWS && hover.c < COLS){
-    const list = plusOf(hover.r, hover.c);
-    ctx.save();
-    ctx.setLineDash([STEP * 0.11, STEP * 0.1]);
-    ctx.lineWidth = Math.max(1.2, STEP * 0.022);
-    ctx.strokeStyle = 'rgba(176,128,70,.5)';
-    for (let i = 0; i < list.length; i++){
-      pathRound(ctx, cellX(list[i][1]) + 1, cellY(list[i][0]) + 1, TILE - 2, TILE - 2, TILE * 0.235);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
+  /* The five cells a tap would flip are marked by the preview discs themselves, so the
+     cursor is the only extra ring drawn here (the keyboard's double ring). */
   if (cursor.on && phase === 'idle' && !lock){
     const r = cursor.r, c = cursor.c;
     ctx.save();
@@ -2837,6 +3041,96 @@ function drawHoverHint(){
     ctx.stroke();
     ctx.restore();
   }
+}
+
+/* ---- preview overlay (2026-12-03) ----
+   Drawn over the tiles, because it shows what the tiles would become: a ghost of each
+   of the five faces the tap would leave, and a gold frame around any line that would
+   clear. Pointer and keyboard both drive it; for a brand-new player it also shows the
+   guided opening tap, so the very first thing a tap does is visible before it is made. */
+function previewTarget(){
+  if (state !== 'play' || lock || phase !== 'idle') return null;
+  if (hover.r >= 0 && time <= hover.until) return { r: hover.r, c: hover.c, from: 'pointer' };
+  if (cursor.on) return { r: cursor.r, c: cursor.c, from: 'cursor' };
+  if (guide.on && guide.cell) return { r: guide.cell.r, c: guide.cell.c, from: 'guide' };
+  return null;
+}
+
+function drawLineFrames(lines){
+  for (let i = 0; i < lines.length; i++){
+    const ln = lines[i];
+    const x = BX + (ln.dir === 'r' ? 0 : ln.i * STEP) + STEP * 0.07;
+    const y = BY + (ln.dir === 'r' ? ln.i * STEP : 0) + STEP * 0.07;
+    const w = (ln.dir === 'r' ? BW : STEP) - STEP * 0.14;
+    const h = (ln.dir === 'r' ? STEP : BH) - STEP * 0.14;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,206,120,.2)';
+    ctx.lineWidth = Math.max(3.5, STEP * 0.085);
+    pathRound(ctx, x, y, w, h, TILE * 0.24);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,234,182,.9)';
+    ctx.lineWidth = Math.max(1.4, STEP * 0.026);
+    pathRound(ctx, x, y, w, h, TILE * 0.24);
+    ctx.stroke();
+  }
+}
+
+function drawGuideRing(){
+  if (!guide.on || !guide.cell || state !== 'play' || lock) return;
+  const r = guide.cell.r, c = guide.cell.c;
+  const pulse = REDUCED ? 1 : (0.5 + 0.5 * Math.sin(time * 3.2));
+  const grow = REDUCED ? 1.5 : (1 + 2 * pulse);
+  const x = cellX(c) - grow, y = cellY(r) - grow, w = TILE + grow * 2, h = TILE + grow * 2;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(255,206,120,' + (0.18 + 0.3 * pulse).toFixed(3) + ')';
+  ctx.lineWidth = Math.max(5, STEP * 0.12);
+  pathRound(ctx, x, y, w, h, TILE * 0.26);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,198,' + (0.5 + 0.42 * pulse).toFixed(3) + ')';
+  ctx.lineWidth = Math.max(2, STEP * 0.038);
+  pathRound(ctx, x, y, w, h, TILE * 0.26);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPreviewOverlay(){
+  if (!tileSprites) return;
+  const t = previewTarget();
+  const pv = t ? previewOf(t.r, t.c) : null;
+  if (pv){
+    /* A disc, not a tile: the face it would leave, marked beside the tile it replaces.
+       Drawing a whole ghost tile instead read as a dim tile — the two colours blend
+       into mud — so the preview keeps the board's own letters and colours in a shape
+       that can only be a marker. */
+    const rad = TILE * 0.2;
+    const font = '800 ' + (TILE * 0.23).toFixed(1) + 'px ' + FONT_UI;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < pv.cells.length; i++){
+      const cell = pv.cells[i];
+      const pal = PAL[cell.col];
+      if (!pal) continue;
+      const x = cellX(cell.c) + TILE / 2, y = cellY(cell.r) + TILE / 2;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, TAU);
+      ctx.globalAlpha = 0.94;
+      ctx.fillStyle = pal.mid;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = Math.max(1.2, TILE * 0.026);
+      ctx.strokeStyle = 'rgba(255,250,238,.8)';
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,250,238,.96)';
+      ctx.font = font;
+      ctx.fillText(pal.letter, x, y + TILE * 0.006);
+    }
+    ctx.globalAlpha = 1;
+    drawLineFrames(pv.lines);
+    ctx.restore();
+  }
+  drawGuideRing();
 }
 
 function drawFlashLines(){
@@ -2945,6 +3239,14 @@ function render(){
   }
   ctx.restore();
 
+  /* the preview sits on the tiles, not under them: it draws what they would become */
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(BX - STEP * 0.22, BY, BW + STEP * 0.44, BH + STEP * 0.2);
+  ctx.clip();
+  drawPreviewOverlay();
+  ctx.restore();
+
   drawFlashLines();
   drawHeat();
   drawFX();
@@ -2989,6 +3291,13 @@ function cellAt(x, y){
   return { r: r, c: c };
 }
 
+/* A mouse already hovers, so its click flips at once. A finger has no hover, so the
+   press itself is the preview: hold a tile to see what the flip would leave, lift on
+   that same tile to play it, or slide off and nothing is spent. The tap still lands on
+   release of the tile that was pressed (the pattern Carillon uses), and a press that
+   is released before the next frame still reads as a tap. */
+let press = null;
+
 cv.addEventListener('pointerdown', function(e){
   if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
   e.preventDefault();
@@ -2999,19 +3308,47 @@ cv.addEventListener('pointerdown', function(e){
   const p = localPoint(e);
   const cell = cellAt(p.x, p.y);
   if (!cell) return;
+  if (e.pointerType === 'touch' || e.pointerType === 'pen'){
+    press = { r: cell.r, c: cell.c, id: e.pointerId };
+    hover = { r: cell.r, c: cell.c, until: Infinity };
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+    return;
+  }
   tapCell(cell.r, cell.c);
 }, { passive: false });
 
 cv.addEventListener('pointermove', function(e){
-  if (e.pointerType === 'touch') return;
-  if (state !== 'play'){ hover = { r: -1, c: -1, until: 0 }; return; }
   const p = localPoint(e);
   const cell = cellAt(p.x, p.y);
+  if (press && e.pointerId === press.id){
+    hover = cell ? { r: cell.r, c: cell.c, until: Infinity } : { r: -1, c: -1, until: 0 };
+    return;
+  }
+  if (e.pointerType === 'touch') return;
+  cursor.on = false;                       // the mouse takes over from the keyboard
+  if (state !== 'play'){ hover = { r: -1, c: -1, until: 0 }; return; }
   if (cell) hover = { r: cell.r, c: cell.c, until: Infinity };
   else hover = { r: -1, c: -1, until: 0 };
 });
 
+function endPress(e, commit){
+  if (!press || (e && e.pointerId !== press.id && e.pointerId !== undefined)) return;
+  const pr = press;
+  press = null;
+  hover = { r: -1, c: -1, until: 0 };
+  if (!commit || !e) return;
+  const p = localPoint(e);
+  const cell = cellAt(p.x, p.y);
+  if (!cell || cell.r !== pr.r || cell.c !== pr.c) return;   // slid off the tile: nothing spent
+  if (state !== 'play') return;
+  tapCell(pr.r, pr.c);
+}
+cv.addEventListener('pointerup', function(e){ endPress(e, true); });
+cv.addEventListener('pointercancel', function(e){ endPress(e, false); });
+cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
 cv.addEventListener('pointerleave', function(){
+  if (press) return;
   if (hover.until === Infinity) hover = { r: -1, c: -1, until: 0 };
 });
 
@@ -3059,6 +3396,10 @@ window.addEventListener('keydown', function(e){
       if (k === 'ArrowDown') cursor.r = Math.min(ROWS - 1, cursor.r + 1);
       if (k === 'ArrowLeft') cursor.c = Math.max(0, cursor.c - 1);
       if (k === 'ArrowRight') cursor.c = Math.min(COLS - 1, cursor.c + 1);
+      const pvK = previewOf(cursor.r, cursor.c);
+      if (pvK) announce('Row ' + (cursor.r + 1) + ', column ' + (cursor.c + 1) + '. Flips ' +
+                        pvK.cells.length + ' tiles' +
+                        (pvK.count ? ', clears ' + linesWord(pvK.count) : '') + '.');
       return;
     }
     if (k === 'Enter' || k === ' '){
@@ -3082,9 +3423,25 @@ window.addEventListener('keydown', function(e){
 let modalOpener = null;
 let askHandler = null;
 
+function paintRecords(){
+  const rec = readRecords();
+  const st = streakEffective();
+  const dr = dailyRecord();
+  $('recRuns').textContent = fmt(rec.runs);
+  $('recChain').textContent = rec.chain > 0 ? ('\u00d7' + rec.chain) : '\u2013';
+  $('recLines').textContent = rec.lines > 0 ? fmt(rec.lines) : '\u2013';
+  $('recClassic').textContent = classicBest > 0 ? fmt(classicBest) : '\u2013';
+  $('recDaily').textContent = (dr && dr.best) ? fmt(dr.best) : '\u2013';
+  $('recStreak').textContent = st.current > 0
+    ? (st.current + (st.current === 1 ? ' day' : ' days')) : '\u2013';
+  $('recLadder').textContent = String(ladderLevel);
+  $('recLadderBest').textContent = String(Math.max(1, ladderBest));
+}
+
 function openModal(id){
   const m = document.getElementById(id);
   if (!m) return;
+  if (id === 'recordsModal') paintRecords();
   if (!isModalOpen()) modalOpener = document.activeElement;
   m.hidden = false;
   const focusable = m.querySelector('button, [href], textarea, input, select');
@@ -3122,7 +3479,8 @@ function askLeave(){
 document.addEventListener('click', function(e){
   const opener = e.target.closest ? e.target.closest('[data-modal]') : null;
   if (opener){
-    openModal(opener.getAttribute('data-modal') === 'how' ? 'howModal' : 'privacyModal');
+    const kind = opener.getAttribute('data-modal');
+    openModal(kind === 'how' ? 'howModal' : (kind === 'records' ? 'recordsModal' : 'privacyModal'));
     return;
   }
   const closer = e.target.closest ? e.target.closest('[data-close]') : null;
@@ -3148,6 +3506,7 @@ $('askNo').addEventListener('click', function(){ closeModal($('askModal')); });
 function boot(){
   classicBest = loadClassicBest();
   loadLadder();
+  guide.on = isFreshPlayer();
   best = classicBest;
   bestAtStart = best;
   elBest.textContent = fmt(best);
@@ -3217,6 +3576,15 @@ window.__MF = {
       board: { x: BX, y: BY, step: STEP, tile: TILE, w: BW, h: BH },
       view: { w: W, h: H },
       cursor: { r: cursor.r, c: cursor.c, on: cursor.on },
+      hover: { r: hover.r, c: hover.c },
+      guide: { on: guide.on, done: guide.done, peekDone: guide.peekDone,
+               cell: guide.cell, taps: guide.taps, fresh: isFreshPlayer() },
+      records: readRecords(),
+      preview: (function(){
+        const t = previewTarget();
+        return t ? { r: t.r, c: t.c, from: t.from, lines: previewOf(t.r, t.c).count }
+                 : null;
+      })(),
       heat: heatTier,
       ladder: ladderState(),
       heatLevel: Math.round(heat * 1000) / 1000,
@@ -3260,6 +3628,8 @@ window.__MF = {
   setBoard: function(arr){
     if (!arr || arr.length !== COLS * ROWS) return false;
     state = 'play'; phase = 'idle'; lock = false;
+    guide.on = false; guide.done = true; guide.cell = null;
+    cursor = { r: 2, c: 2, on: false };
     score = 0; moves = START_MOVES; chainStep = 0; maxChain = 0; linesTotal = 0; taps = 0;
     tapLog = []; tapCur = null;
     curStep = 0; refillQueue = null;
@@ -3315,6 +3685,38 @@ window.__MF = {
     return freezeState();
   },
   hintText: function(){ return elHint.textContent; },
+  /* ---- preview + coaching + records (2026-12-03) ---- */
+  preview: function(r, c){ return previewOf(r, c); },
+  bestFirstTap: function(){ return firstTapPick(); },
+  guide: function(){
+    return { on: guide.on, done: guide.done, peekDone: guide.peekDone, cell: guide.cell,
+             taps: guide.taps, fresh: isFreshPlayer(), coarse: COARSE };
+  },
+  setGuide: function(o){
+    o = o || {};
+    if (o.on !== undefined) guide.on = !!o.on;
+    if (o.done !== undefined) guide.done = !!o.done;
+    if (o.peekDone !== undefined) guide.peekDone = !!o.peekDone;
+    if (o.taps !== undefined) guide.taps = Math.max(0, Math.floor(o.taps) || 0);
+    refreshGuide();
+    setHint(coachHint());
+    return this.guide();
+  },
+  hoverAt: function(r, c){
+    hover = (r === null || r === undefined) ? { r: -1, c: -1, until: 0 }
+                                            : { r: r, c: c, until: Infinity };
+    return this.info().preview;
+  },
+  records: function(){ return readRecords(); },
+  setRecords: function(o){
+    o = o || {};
+    const cur = readRecords();
+    writeRecords({ runs: o.runs === undefined ? cur.runs : Math.max(0, Math.floor(o.runs) || 0),
+                   chain: o.chain === undefined ? cur.chain : Math.max(0, Math.floor(o.chain) || 0),
+                   lines: o.lines === undefined ? cur.lines : Math.max(0, Math.floor(o.lines) || 0) });
+    refreshMenu();
+    return readRecords();
+  },
   coachHint: coachHint,
   streakRaw: function(){ return readStreak(); },
   utcKey: function(){ return utcKey(now()); },
