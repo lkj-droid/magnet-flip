@@ -13,8 +13,8 @@ the drop for bonus moves.
   counts down to when the streak would end, and the result card names the time the next
   board opens and how far the run fell short of today's best.
 - **Ladder** — a climb of numbered levels. Each level asks for a quota of lines inside a move
-  budget: two lines in sixteen moves at the start, one more line every third level and one move
-  fewer every fourth. The board is made from the level number, so every player gets the same
+  budget: two lines in sixteen moves at the start, one more line every second level after that
+  (up to fourteen at level 25) and one move fewer every fourth. The board is made from the level number, so every player gets the same
   board for a level and a retry is the same puzzle. Clear the quota and spare moves carry into
   the next level (three for one, up to three); fail and one tap retries the same board, with a
   **Play easier** option after three fails in a row.
