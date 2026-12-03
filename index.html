@@ -22,6 +22,7 @@
 <meta property="og:description" content="Flip tiles, line up a full row, and chain the clear. A free browser puzzle with levels to climb and a daily board everyone shares — no download, no sign-up." />
 <meta property="og:url" content="https://lkj-droid.github.io/magnet-flip/" />
 <meta property="og:image" content="https://lkj-droid.github.io/magnet-flip/og-cover.png" />
+<meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Magnet Flip: enamel N and S magnets in a cream lacquer tray on a dark green felt table" />
@@ -33,7 +34,10 @@
 <meta name="twitter:image:alt" content="Magnet Flip: enamel N and S magnets in a cream lacquer tray on a dark felt table" />
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.json" />
 
 <script type="application/ld+json">
 {
@@ -72,7 +76,17 @@
     {
       "@type": "Question",
       "name": "What is the Daily Challenge?",
-      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. Until today's board is played the menu counts down to when the streak would end, and the result card names the time the next board opens." }
+      "acceptedAnswer": { "@type": "Answer", "text": "One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and a spoiler-free grid of your taps to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. A streak freeze, earned on your first daily clear and then every third day, covers one missed day by itself. Until today's board is played the menu counts down to when the streak would end." }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a streak freeze?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A free, earned pass that holds your daily streak across one missed day. The first daily clear earns one and every third day of a streak earns another, up to two held at a time. If you miss a day the game spends one on its own and says so; it never adds a day to the streak and it can never be bought." }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I add Magnet Flip to my phone's home screen?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. The page carries a web app manifest and its own icons, so you can add it to the home screen from your browser's menu and open it like an app, without a store or an install of any kind." }
     },
     {
       "@type": "Question",
@@ -82,7 +96,7 @@
     {
       "@type": "Question",
       "name": "Where is my score saved?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result and your Ladder level." }
+      "acceptedAnswer": { "@type": "Answer", "text": "Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result, your daily streak and freezes, and your Ladder level." }
     },
     {
       "@type": "Question",
@@ -299,6 +313,9 @@
   .mode-card .badge{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:0;font-family:var(--sans);
                     font-size:8.5px;font-weight:800;letter-spacing:.08em;color:var(--ink-2);
                     background:transparent;border:1px solid rgba(40,34,25,.34);vertical-align:2px}
+  /* the freeze counter borrows the streak badge's box in a cold colour: it is the one
+     thing on the card that is spent, so it should not read as gold like the streak */
+  .mode-card .badge.frz{color:#37627f;border-color:rgba(55,98,127,.48);letter-spacing:0;font-size:9px}
   .mode-card .s{display:block;font-size:10px;color:var(--ink-2);margin-top:3px;line-height:1.34;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mode-card .m{display:block;font-size:9px;letter-spacing:.03em;color:var(--ink-3);
                 margin-top:3px;font-variant-numeric:tabular-nums;font-weight:700}
@@ -359,6 +376,9 @@
   /* what the run missed and when the next one opens: two quiet printed lines, not stamps */
   .over-gap{display:block;margin:8px 0 0;font-size:8.5px;font-weight:800;letter-spacing:.16em;
             text-transform:uppercase;color:var(--ink-3)}
+  /* a freeze is the one cold-coloured line on the card: it reports a day saved, not won */
+  .over-freeze{display:block;margin:7px auto 0;padding:0;width:fit-content;
+               font-size:9px;font-weight:800;letter-spacing:.05em;color:#37627f}
   .over-next{display:block;margin:9px auto 0;padding:0;width:fit-content;
              font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--ink-2);
              font-variant-numeric:tabular-nums}
@@ -562,7 +582,7 @@
                 <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.2v3.4M16 3.2v3.4M3.5 10h17"/><path d="M12 13v4.2M10 15.2h4"/></svg>
               </span>
               <span class="txt">
-                <span class="t">Daily Challenge <span class="badge" id="dailyDay">#1</span></span>
+                <span class="t">Daily Challenge <span class="badge" id="dailyDay">#1</span><span class="badge frz" id="dailyFreeze" hidden>❄ 1</span></span>
                 <span class="s">One board for everyone, worldwide</span>
                 <span class="m"><span id="dailyBest">Today's best —</span> · <span id="dailyReset">resets 00:00 UTC</span></span>
                 <span class="m stk" id="dailyStreak" hidden>🔥 1-day streak</span>
@@ -625,6 +645,7 @@
           </div>
           <p id="overGap" class="over-gap" hidden></p>
           <p id="overStreak" class="over-streak" hidden>🔥 1-day streak</p>
+          <p id="overFreeze" class="over-freeze" hidden>❄ Freeze earned — a missed day is covered</p>
           <p id="newBest" class="newbest hidden">NEW BEST</p>
           <p id="overNext" class="over-next" hidden>Next Daily #2 in 6h 14m</p>
           <button id="againBtn" class="cta" type="button">Play again</button>
@@ -657,7 +678,7 @@
     <div class="grid">
       <div class="card">
         <h3>Daily Challenge</h3>
-        <p>One board a day, built from the UTC date, so every player in the world opens exactly the same puzzle. It resets at 00:00 UTC. Finish a run and copy a result with your score and an emoji map of your board to share anywhere — and come back on consecutive days to build a streak. The menu shows the next milestone star, and 7, 14, 30, 60, 100 and 365 days each mark one; while today's board is still unplayed its clock counts down to when the streak would end, and the result card says when the next board opens.</p>
+        <p>One board a day, built from the UTC date, so every player in the world opens exactly the same puzzle. It resets at 00:00 UTC. Finish a run and copy a result with your score and a <em>spoiler-free grid of your taps</em> — one square per tap, so the shape of your run travels without giving anything away. Come back on consecutive days to build a streak: the menu shows the next milestone star, and 7, 14, 30, 60, 100 and 365 days each mark one; while today's board is still unplayed its clock counts down to when the streak would end. A <b>streak freeze</b>, earned on your first daily clear and then every third day, covers one missed day on its own — up to two held, never bought.</p>
       </div>
       <div class="card">
         <h3>Classic Run</h3>
@@ -692,9 +713,11 @@
     <h2>Questions</h2>
     <details><summary>Is Magnet Flip free to play?</summary><p>Yes. Magnet Flip is completely free. There is no download, no sign-up, no in-app purchase and no advertising on the page.</p></details>
     <details><summary>How do I play Magnet Flip?</summary><p>Tap any tile to flip it together with the tiles directly above, below, left and right of it. When a whole row or column shows the same colour, that line snaps away and the tiles above drop down. Every line you clear pays moves back.</p></details>
-    <details><summary>What is the Daily Challenge?</summary><p>One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and an emoji map of your board to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. Until today's board is played the menu counts down to when the streak would end, and the result card names the time the next board opens.</p></details>
+    <details><summary>What is the Daily Challenge?</summary><p>One board per day, generated from the UTC date, so every player in the world gets exactly the same puzzle. It resets at 00:00 UTC. When the run ends you can copy a result with your score and a spoiler-free grid of your taps to share anywhere. Consecutive days build a streak, and 7, 14, 30, 60, 100 and 365 days each mark a milestone star. Until today's board is played the menu counts down to when the streak would end.</p></details>
+    <details><summary>What is a streak freeze?</summary><p>A free, earned pass that holds your daily streak across one missed day. The first daily clear earns one and every third day of a streak earns another, up to two held at a time. Miss a day and the game spends one on its own and says so; it never adds a day to the streak, and it can never be bought.</p></details>
+    <details><summary>Can I add Magnet Flip to my phone's home screen?</summary><p>Yes. The page carries a web app manifest and its own icons, so you can add it to the home screen from your browser's menu and open it like an app — no store, no install file.</p></details>
     <details><summary>Does Magnet Flip need an internet connection?</summary><p>No. The whole game is a single page that runs in your browser. Once it has loaded it makes no network requests at all, so it keeps playing even if your connection drops.</p></details>
-    <details><summary>Where is my score saved?</summary><p>Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result and your Ladder level.</p></details>
+    <details><summary>Where is my score saved?</summary><p>Only in your own browser's local storage, on your device. Nothing is uploaded. Clearing your browser's site data removes your best scores, today's result, your daily streak and freezes, and your Ladder level.</p></details>
     <details><summary>Can I play Magnet Flip on my phone?</summary><p>Yes. The board scales to fit any phone screen and is played with taps. On a computer you can click with the mouse or use the arrow keys and Enter.</p></details>
 
     <div class="site-foot">
@@ -726,7 +749,9 @@
       <h3>Controls</h3>
       <p><span class="kbd">Arrow keys</span> move the board cursor, <span class="kbd">Enter</span> flips the selected tile, <span class="kbd">R</span> restarts, <span class="kbd">M</span> mutes, <span class="kbd">Esc</span> closes dialogs.</p>
       <h3>Daily Challenge</h3>
-      <p>Everyone gets the same board for the UTC day, and it resets at <b>00:00 UTC</b>. Finish a daily run on consecutive UTC days and the menu keeps a <b>day streak</b> for you. The streak grows a step at a time — the menu always shows the next star — and reaching <b>7, 14, 30, 60, 100 or 365 days</b> marks a milestone. While today's board is still unplayed, the menu's clock names the moment the streak would end; when your run ends, the card tells you when the next board opens and <b>how far it fell short of your best</b>. Press <b>Share result</b> to copy your score, your streak and an emoji map of your board.</p>
+      <p>Everyone gets the same board for the UTC day, and it resets at <b>00:00 UTC</b>. Finish a daily run on consecutive UTC days and the menu keeps a <b>day streak</b> for you. The streak grows a step at a time — the menu always shows the next star — and reaching <b>7, 14, 30, 60, 100 or 365 days</b> marks a milestone. While today's board is still unplayed, the menu's clock names the moment the streak would end; when your run ends, the card tells you when the next board opens and <b>how far it fell short of your best</b>. Press <b>Share result</b> to copy your score, your streak and a <b>grid of your taps</b>: one square per tap — blank cleared nothing, blue one line, yellow two, orange three or more, and a bolt for a tap that chained.</p>
+      <h3>Streak freeze</h3>
+      <p>A missed day is the one thing that costs you a streak you cannot get back, so the game keeps a <b>freeze</b> for you. Your first daily clear earns one, and so does every third day of a streak; you can hold <b>two</b>. Miss exactly one day and a freeze is spent automatically — the flame badge next to the Daily Challenge shows how many you hold, and the result card says when one was used or earned. A freeze <b>holds</b> the streak, it never <b>adds</b> a day to it, and there is no way to buy one.</p>
       <h3>Ladder</h3>
       <p>Ladder is a climb of numbered levels. Level 1 asks for <b>two lines in sixteen moves</b>; from there every second level adds a line to the quota, up to <b>fourteen lines at level 25</b>, and every fourth level takes a move away, down to eleven. The board comes from the level number, so <b>every player gets the same board</b> and a retry is the same puzzle. Clear the quota and the next level opens — spare moves carry over, three for one, up to three. Fail and <b>Retry level</b> puts you straight back on the same board; three fails in a row on one level also offer <b>Play easier</b>, which lowers that quota by one line for that attempt.</p>
     </div>
@@ -746,7 +771,7 @@
       <h3>No accounts, no tracking</h3>
       <p>Magnet Flip has no sign-up, no cookies, no analytics, no advertising and no third-party scripts. The page makes no requests to any other server while you play.</p>
       <h3>What is stored</h3>
-      <p>Your personal best, today's Daily Challenge result, your daily streak, your Ladder level and your sound setting are kept in your browser's <b>local storage</b> so the game can show them again next time. They stay on this device and are never uploaded. Clearing your browser's site data deletes them.</p>
+      <p>Your personal best, today's Daily Challenge result, your daily streak and freezes, your Ladder level and your sound setting are kept in your browser's <b>local storage</b> so the game can show them again next time. They stay on this device and are never uploaded. Clearing your browser's site data deletes them.</p>
       <h3>Sharing</h3>
       <p><b>Share result</b> only copies a line of text to your clipboard. It sends nothing anywhere; you decide where to paste it.</p>
       <h3>Children</h3>
@@ -815,6 +840,7 @@ const LS = {
   mute: 'magnetflip.muted.v1',
   daily: 'magnetflip.daily.v1',
   streak: 'magnetflip.streak.v1',
+  freeze: 'magnetflip.freeze.v1',
   ladder: 'magnetflip.ladder.v1'
 };
 
@@ -873,6 +899,7 @@ const elScore = $('score'), elBest = $('bestVal'), elMoves = $('moves'),
       elQuota = $('quotaDots'), elEasier = $('easierBtn'),
       elIntro = $('ladderIntro'), elIntroTitle = $('introTitle'), elIntroSub = $('introSub'),
       elDailyDay = $('dailyDay'), elDailyBest = $('dailyBest'), elDailyReset = $('dailyReset'),
+      elDailyFreeze = $('dailyFreeze'), elOverFreeze = $('overFreeze'),
       elDailyStreak = $('dailyStreak'), elOverStreak = $('overStreak'),
       elClassicBest = $('classicBest'), elLive = document.createElement('div'),
       elChainTag = $('chainTag'), elChainVal = $('chainVal'), elChainBar = $('chainHeatBar'),
@@ -1007,6 +1034,9 @@ let rngFn = null;
 let score = 0, best = 0, bestAtStart = 0, classicBest = 0;
 let moves = START_MOVES;
 let chainStep = 0, maxChain = 0, linesTotal = 0, taps = 0;
+/* One record per tap, kept only for the run in progress and only so the share text
+   can draw the run: { lines, chain }. It is never saved. */
+let tapLog = [], tapCur = null;
 let lock = false;
 
 /* Ladder progress. The level is the only thing that survives a reload; the score
@@ -1789,7 +1819,8 @@ function bumpStreak(key){
   if (rec.lastDate === key && rec.current > 0) return rec;   // one count per UTC day
   const gap = rec.lastDate ? dayGap(rec.lastDate, key) : NaN;
   if (rec.lastDate && gap < 0) return rec;                   // a clock set back never erases a streak
-  const current = (rec.lastDate && gap === 1) ? rec.current + 1 : 1;
+  const bridged = rec.lastDate && gap === 2 && freezeSavedOn(key);   // a freeze held the missed day
+  const current = (rec.lastDate && (gap === 1 || bridged)) ? rec.current + 1 : 1;
   const next = { current: current, best: Math.max(rec.best, current), lastDate: key };
   writeJSON(LS.streak, next);
   return next;
@@ -1801,8 +1832,10 @@ function streakEffective(){
     return { current: 0, best: rec.best, playedToday: false, lastDate: rec.lastDate };
   }
   const gap = dayGap(rec.lastDate, today);
-  const alive = (gap === 0 || gap === 1);   // yesterday still counts until today's board is played
-  return { current: alive ? rec.current : 0, best: rec.best, playedToday: gap === 0, lastDate: rec.lastDate };
+  const shielded = (gap === 2) && freezeSavedOn(today);   // one missed day a freeze covered
+  const alive = (gap === 0 || gap === 1 || shielded);   // yesterday still counts until today's board is played
+  return { current: alive ? rec.current : 0, best: rec.best, playedToday: gap === 0,
+           lastDate: rec.lastDate, shielded: shielded };
 }
 /* Milestone stars. A growing number is the pull, but only until it gets abstract: the
    streak literature is consistent that the days worth naming are 7, 14, 30, 60, 100 and
@@ -1840,10 +1873,71 @@ function streakLine(st){
   return line;
 }
 
+/* ---- streak freeze (2026-12-03) ----
+   A missed day is the most expensive moment in a daily game: the streak disappears for
+   a reason that has nothing to do with the game (a trip, a flat phone). LinkedIn added
+   the same device in 2025 after players kept asking for it, and it behaves the same way
+   here: one freeze holds the streak across a single missed day, it is applied on its
+   own, and a line says when it was used. It is earned, never bought - the first daily
+   clear and every third day of a streak bank one, two at most - and it never adds a day
+   or a star to the streak. The count is the only new key; the streak record stays as it
+   was, so a freeze can only ever bridge one day that the player really did miss. */
+const FREEZE_MAX = 2;
+let freezeMem = null;        // in-memory copy: works when localStorage throws
+function readFreeze(){
+  /* Storage first, memory only when storage throws: a cached copy that outlived a
+     cleared key would hand a player a freeze they no longer have. */
+  let rec = null, blocked = false;
+  try {
+    const raw = localStorage.getItem(LS.freeze);
+    rec = raw ? JSON.parse(raw) : null;
+  } catch(e){ blocked = true; }
+  if (blocked) rec = freezeMem;
+  if (!rec || typeof rec !== 'object') rec = {};
+  const n = Math.floor(Number(rec.n));
+  const isDay = function(v){ return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v); };
+  return { n: isFinite(n) ? Math.max(0, Math.min(FREEZE_MAX, n)) : 0,
+           grant: isDay(rec.grant) ? rec.grant : null,
+           use: isDay(rec.use) ? rec.use : null };
+}
+function writeFreeze(rec){
+  freezeMem = { n: rec.n, grant: rec.grant, use: rec.use };
+  writeJSON(LS.freeze, freezeMem);
+  return freezeMem;
+}
+function freezeSavedOn(key){ return readFreeze().use === key; }
+function freezeState(){
+  const f = readFreeze();
+  return { n: f.n, max: FREEZE_MAX, grantedOn: f.grant, usedOn: f.use,
+           savedToday: f.use === utcKey(now()) };
+}
+/* Spends the freeze when exactly one day was missed, at most once per day. Called on
+   boot and each time the menu is drawn, so the state is already right when the streak
+   is read - no other function has to remember to do it. */
+function freezeTick(today){
+  const key = today || utcKey(now());
+  const f = readFreeze();
+  if (f.use === key || f.n <= 0) return { used: false, state: freezeState() };
+  const rec = readStreak();
+  if (!rec.lastDate || dayGap(rec.lastDate, key) !== 2) return { used: false, state: freezeState() };
+  writeFreeze({ n: f.n - 1, grant: f.grant, use: key });
+  return { used: true, state: freezeState() };
+}
+function grantFreeze(st, key){
+  const f = readFreeze();
+  if (f.grant === key || f.n >= FREEZE_MAX) return 0;
+  if (!(st.current === 1 || (st.current > 0 && st.current % 3 === 0))) return 0;
+  writeFreeze({ n: f.n + 1, grant: key, use: f.use });
+  return f.n + 1;
+}
+
 function refreshMenu(){
   const key = utcKey(now());
+  freezeTick(key);            // a missed day is covered before anything is drawn
   const rec = dailyRecord();
   const st = streakEffective();
+  const fz = readFreeze();
+  const fzUsed = fz.use === key;
   elDailyDay.textContent = '#' + dayNo(key);
   elDailyBest.textContent = rec && rec.best ? ('Today\u2019s best ' + fmt(rec.best)) : 'Today\u2019s best \u2014';
   elDailyReset.textContent = dailyClockText();
@@ -1854,11 +1948,16 @@ function refreshMenu(){
     elDailyStreak.hidden = true;
   }
   elClassicBest.textContent = classicBest ? ('Personal best ' + fmt(classicBest)) : 'Personal best \u2014';
+  const showFreezeBadge = fz.n > 0 || fzUsed;
+  elDailyFreeze.hidden = !showFreezeBadge;
+  elDailyFreeze.textContent = !showFreezeBadge ? '' : (fz.n > 0 ? ('\u2744 ' + fz.n) : '\u2744 used');
   elDailyBtn.setAttribute('aria-label',
     'Daily Challenge, day ' + dayNo(key) + ', ' + dayLabel(key) +
     (rec && rec.best ? ', today\u2019s best ' + fmt(rec.best) : ', not played yet') +
     (st.current > 0 ? ', ' + st.current + ' day streak' : '') +
-    (streakTier(st) ? ', ' + streakTier(st) + '-day milestone reached' : ''));
+    (streakTier(st) ? ', ' + streakTier(st) + '-day milestone reached' : '') +
+    (fz.n > 0 ? ', ' + fz.n + ' streak freeze ready' : '') +
+    (fzUsed ? ', a streak freeze saved this streak' : ''));
 
   elLadderLevel.textContent = 'LEVEL ' + ladderLevel;
   elLadderBest.textContent = ladderBest > 1 ? ('Best level ' + ladderBest) : 'Best level \u2014';
@@ -1921,6 +2020,8 @@ function newGame(keepScore){
   maxChain = 0;
   linesTotal = 0;
   taps = 0;
+  tapLog = [];
+  tapCur = null;
   setHeat(0);
   bestAtStart = best;
   curStep = 0;
@@ -1931,6 +2032,7 @@ function newGame(keepScore){
   elOver.classList.remove('show');
   elNewBest.classList.add('hidden');
   elOverStreak.hidden = true;
+  elOverFreeze.hidden = true;
   elOverGap.hidden = true;
   elOverNext.hidden = true;
   elEasier.hidden = true;
@@ -1986,6 +2088,8 @@ function tapCell(r, c){
   if (moves <= 0) return false;
 
   taps++;
+  tapCur = { lines: 0, chain: 0 };
+  tapLog.push(tapCur);
   moves--;
   updateHud(true);
 
@@ -2038,6 +2142,10 @@ function resolveStep(step){
 
   const n = lines.length;
   linesTotal += n;
+  if (tapCur){
+    tapCur.lines += n;
+    tapCur.chain = Math.max(tapCur.chain, step);
+  }
 
   const gained = 100 * n * n * step;
   score += gained;
@@ -2148,6 +2256,7 @@ function gameOver(){
   const isBest = score > bestAtStart;
 
   streakMilestone = 0;
+  let freezeEarned = 0, freezeSaved = false;
   if (mode === 'daily'){
     if (score > best) best = score;
     saveDailyResult(dailyKey);
@@ -2156,6 +2265,8 @@ function gameOver(){
     const streakNow = streakEffective();
     const tier = streakTier(streakNow);
     if (tier && tier > streakTier(streakWas)) streakMilestone = tier;
+    freezeEarned = grantFreeze(streakNow, dailyKey);
+    freezeSaved = freezeSavedOn(dailyKey);
   } else {
     if (score > classicBest){ classicBest = score; saveClassicBest(); }
     if (score > best) best = score;
@@ -2192,6 +2303,15 @@ function gameOver(){
     ? (streakMilestone ? ('\u2605 ' + streakMilestone + '-day milestone \u00b7 \ud83d\udd25 ' + st.current + '-day streak')
                        : streakLine(st))
     : '';
+  /* Earned or spent, the freeze is named once, on the card the player is already
+     reading. It never adds a day, so it is a separate line and not part of the streak. */
+  const showFreeze = mode === 'daily' && (freezeEarned > 0 || freezeSaved);
+  const fzHeld = readFreeze().n;
+  elOverFreeze.hidden = !showFreeze;
+  elOverFreeze.textContent = !showFreeze ? ''
+    : (freezeSaved ? ('\u2744 Freeze used \u00b7 ' + (fzHeld > 0 ? fzHeld + ' held'
+                                                               : 'your streak survived'))
+                   : ('\u2744 Freeze earned \u00b7 ' + fzHeld + ' held'));
   elAgain.textContent = mode === 'daily' ? 'Try today\u2019s board again' : 'Play again';
   elEasier.hidden = true;
   elOver.classList.add('show');
@@ -2201,6 +2321,8 @@ function gameOver(){
   Sfx.over();
   announce('Run over. Score ' + score + '. ' + linesTotal + ' lines cleared.' +
            (showGap ? ' ' + gap + ' short of ' + (mode === 'daily' ? 'today\u2019s best.' : 'your best.') : ''));
+  if (freezeEarned > 0) announce('Streak freeze earned. A missed day is covered.');
+  if (freezeSaved) announce('A streak freeze saved your streak yesterday.');
   if (streakMilestone){
     announce(streakMilestone + '-day streak milestone. Come back tomorrow to keep it.');
   }
@@ -2215,6 +2337,7 @@ function ladderStats(){
   elOverBest.textContent = fmt(ladderBestScore);
   elOverScore.textContent = fmt(score);
   elOverStreak.hidden = true;
+  elOverFreeze.hidden = true;
   elNewBest.textContent = 'NEW SESSION BEST';
   elNewBest.classList.toggle('hidden', !(score > bestAtStart));
 }
@@ -2353,18 +2476,38 @@ function restartNow(){
   newGame();
 }
 
-/* ---- share ---- */
-function emojiGrid(){
-  let out = '';
-  for (let r = 0; r < ROWS; r++){
-    let row = '';
-    for (let c = 0; c < COLS; c++){
-      const cell = cells[idx(r, c)];
-      row += (cell && faceColor(cell) === 0) ? '\ud83d\udfe6' : '\ud83d\udfe5';
-    }
-    out += row + (r < ROWS - 1 ? '\n' : '');
+/* ---- share ----
+   Wordle's grid works because it is the run itself in a shape: no letters, no answer,
+   nothing to spoil, and the same shape as every other player's. This is Magnet Flip's:
+   one glyph per tap, five to a line, saying what the tap was worth and whether it caught
+   a chain. It replaces the picture of the final board, which said less about how the run
+   went and took three times the lines to say it. */
+const TAP_GLYPH = {
+  none: '\u2b1c',          // the tap cleared nothing
+  one: '\ud83d\udfe6',     // one line
+  two: '\ud83d\udfe8',     // two lines at once
+  many: '\ud83d\udfe7',    // three lines or more at once
+  chain: '\u26a1'          // the tap ran a chain of two or more
+};
+const TAP_GLYPH_COLS = 5;
+function tapGlyph(rec){
+  if (!rec) return TAP_GLYPH.none;
+  if (rec.chain >= 2) return TAP_GLYPH.chain;
+  if (rec.lines >= 3) return TAP_GLYPH.many;
+  if (rec.lines === 2) return TAP_GLYPH.two;
+  if (rec.lines === 1) return TAP_GLYPH.one;
+  return TAP_GLYPH.none;
+}
+function tapGridText(){
+  if (!tapLog.length) return '';
+  const rows = [];
+  let row = [];
+  for (let i = 0; i < tapLog.length; i++){
+    row.push(tapGlyph(tapLog[i]));
+    if (row.length === TAP_GLYPH_COLS){ rows.push(row.join('')); row = []; }
   }
-  return out;
+  if (row.length) rows.push(row.join(''));
+  return rows.join('\n');
 }
 
 function shareText(){
@@ -2393,7 +2536,8 @@ function shareText(){
     lines.push(stats);
   }
   lines.push('');
-  lines.push(emojiGrid());
+  const grid = tapGridText();
+  if (grid) lines.push(grid);
   if (mode === 'daily' && !EMBEDDED){
     lines.push('');
     lines.push('Same board for everyone today \u2014 beat it:');
@@ -3013,7 +3157,17 @@ function boot(){
   applyBoard(randomBoard(), true);
   updateHud(false);
   paintMute();
+  /* A freeze is spent the moment the game is opened, not when the daily is played, so
+     the streak the menu is about to show is already the true one. Said out loud once:
+     a streak that quietly survived would be a mechanic nobody knows they have. */
+  const tick = freezeTick(utcKey(now()));
   refreshMenu();
+  if (tick.used){
+    setTimeout(function(){
+      toast('\u2744 Freeze used \u2014 your streak survived');
+      announce('A streak freeze was applied. Your daily streak is safe.');
+    }, 650);
+  }
 
   if ('ResizeObserver' in window){
     let raf = 0;
@@ -3057,6 +3211,9 @@ window.__MF = {
       dailyClock: dailyClockText(),
       over: { gap: elOverGap.hidden ? null : elOverGap.textContent,
               next: elOverNext.hidden ? null : elOverNext.textContent },
+      freeze: { hidden: elOverFreeze.hidden, text: elOverFreeze.textContent,
+                badge: elDailyFreeze.hidden ? null : elDailyFreeze.textContent,
+                n: readFreeze().n, usedOn: readFreeze().use },
       board: { x: BX, y: BY, step: STEP, tile: TILE, w: BW, h: BH },
       view: { w: W, h: H },
       cursor: { r: cursor.r, c: cursor.c, on: cursor.on },
@@ -3104,6 +3261,7 @@ window.__MF = {
     if (!arr || arr.length !== COLS * ROWS) return false;
     state = 'play'; phase = 'idle'; lock = false;
     score = 0; moves = START_MOVES; chainStep = 0; maxChain = 0; linesTotal = 0; taps = 0;
+    tapLog = []; tapCur = null;
     curStep = 0; refillQueue = null;
     setHeat(0);
     elMenu.classList.remove('show');
@@ -3142,6 +3300,20 @@ window.__MF = {
     return st;
   },
   streakTiers: function(){ return STREAK_TIERS.slice(); },
+  /* ---- streak freeze ---- */
+  freezeState: freezeState,
+  freezeTick: function(k){ return freezeTick(k); },
+  tapLog: function(){ return tapLog.map(function(t){ return { lines: t.lines, chain: t.chain }; }); },
+  shareGrid: function(){ return tapGridText(); },
+  setFreeze: function(o){
+    o = o || {};
+    const cur = readFreeze();
+    writeFreeze({ n: o.n === undefined ? cur.n : Math.max(0, Math.floor(o.n) || 0),
+                  grant: o.grant === undefined ? cur.grant : o.grant,
+                  use: o.use === undefined ? cur.use : o.use });
+    refreshMenu();
+    return freezeState();
+  },
   hintText: function(){ return elHint.textContent; },
   coachHint: coachHint,
   streakRaw: function(){ return readStreak(); },

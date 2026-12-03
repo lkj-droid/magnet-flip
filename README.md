@@ -7,11 +7,14 @@ the drop for bonus moves.
 **Play: https://lkj-droid.github.io/magnet-flip/**
 
 - **Daily Challenge** — one board per day, generated from the UTC date, identical for every
-  player in the world, resetting at 00:00 UTC. Finish a run and share your score and an emoji
-  map of your board. Play on consecutive days to build a **day streak**; 7, 14, 30, 60, 100
-  and 365 days each mark a milestone star. Until today's board is played the menu's clock
-  counts down to when the streak would end, and the result card names the time the next
-  board opens and how far the run fell short of today's best.
+  player in the world, resetting at 00:00 UTC. Finish a run and share your score and a
+  **spoiler-free grid of your taps** — one glyph per tap, five to a line, so the shape of the run
+  travels without giving anything away. Play on consecutive days to build a **day streak**; 7,
+  14, 30, 60, 100 and 365 days each mark a milestone star. Until today's board is played the
+  menu's clock counts down to when the streak would end, and the result card names the time the
+  next board opens and how far the run fell short of today's best. A **streak freeze** — earned
+  on your first daily clear and then every third day of a streak, two held at most — covers one
+  missed day on its own; it never adds a day to the streak and it can never be bought.
 - **Ladder** — a climb of numbered levels. Each level asks for a quota of lines inside a move
   budget: two lines in sixteen moves at the start, one more line every second level after that
   (up to fourteen at level 25) and one move fewer every fourth. The board is made from the level number, so every player gets the same
@@ -21,7 +24,9 @@ the drop for bonus moves.
 - **Classic Run** — a fresh random board every time, 20 moves to start, no clock.
 
 No download, no sign-up, no cookies, no analytics, no advertising and no network requests
-once the page has loaded. Scores are kept in your own browser's local storage.
+once the page has loaded. Scores are kept in your own browser's local storage. The page
+carries a web app manifest and its own icons, so it can be added to a phone's home screen
+from the browser menu and opened like an app — no store and no install file.
 
 The board is drawn as a physical toy: an enamel N/S magnet in each carved well of a cream
 lacquer tray, resting on a dark green felt table. Every light in the interface comes from the
@@ -35,6 +40,9 @@ libraries are fetched.
 | --- | --- |
 | `index.html` | The whole game — markup, styles and script in one page |
 | `favicon.svg` | The enamel magnet mark |
+| `manifest.json` | Web app manifest: name, standalone display, colours and icons |
+| `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` | Launcher icons (the maskable copy keeps the mark inside Android's safe circle) |
+| `apple-touch-icon.png` | 180×180 icon iOS uses for the home screen |
 | `og-cover.png` | 1200×630 social preview card |
 | `robots.txt` | Crawler rules |
 | `sitemap.xml` | Sitemap for search engines |
@@ -50,6 +58,8 @@ libraries are fetched.
   score turns gold and a chain tag appears under the board until it cools (gold from ×3 up).
 - Score is `100 × (lines cleared)² × chain step`. A clear pays +2 moves (+3 more on a chain
   step), capped at 30 moves.
+- The daily result card draws the run as a tap grid: blank = the tap cleared nothing, blue = one
+  line, yellow = two at once, orange = three or more, bolt = the tap chained.
 - Ladder levels use the same scoring plus a `200 × level` clear bonus. The session score runs on
   while levels are cleared and starts again after a failed level.
 
